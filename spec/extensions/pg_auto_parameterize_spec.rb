@@ -580,6 +580,11 @@ describe "pg_auto_parameterize extension" do
     @db[:table].filter(:a=>1).use_cursor.opts[:no_auto_parameterize].must_equal true
   end
 
+  it "should not attempt to parameterize wait_for_lsn_dataset" do
+    @db.wait_for_lsn('0/0306EE20')
+    @db.sqls.must_equal ["WAIT FOR LSN '0/0306EE20'"]
+  end
+
   it "should not attempt to parameterize create_view" do
     @db.create_view :foo, @db[:table].filter(:a=>1)
     @db.sqls.must_equal ['CREATE VIEW "foo" AS SELECT * FROM "table" WHERE ("a" = 1)']
