@@ -1,4 +1,4 @@
-=== master
+=== 5.111.0 (2026-12-01)
 
 * Use the proleptic gregorian calendar for Date and DateTime (jeremyevans)
 
