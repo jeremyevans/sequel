@@ -57,6 +57,7 @@ Sequel::Deprecation
 <h3>Public Class</h3>
 <ol>
 <li><a href="#attribute-c-backtrace_filter">backtrace_filter</a></li>
+<li><a href="#method-c-check_keywords">check_keywords</a></li>
 <li><a href="#method-c-deprecate">deprecate</a></li>
 <li><a href="#method-c-deprecate_constant">deprecate_constant</a></li>
 <li><a href="#attribute-c-output">output</a></li>
@@ -102,6 +103,35 @@ Sequel::Deprecation
 </div>
 <div id='methods'>
 <h2>Public Class methods</h2>
+<div class='method public-class' id='method-method-c-check_keywords'>
+<a name='method-c-check_keywords'></a>
+<div class='synopsis'>
+<span class='name'>check_keywords</span><span class='arguments'>(method, no_positional_opts, opts, kw)</span>
+
+</div>
+<div class='description'>
+
+<p>Handle positional argument to keyword argument conversion warnings in plugins.</p>
+
+</div>
+<div class='source'>
+<a class='source-toggle' href='#' onclick='toggleCode(&#39;method-c-check_keywords-source&#39;); return false'>
+[show source]
+</a>
+<pre id='method-c-check_keywords-source'>   <span class="ruby-comment"># File lib/sequel/deprecated.rb</span>
+<span class="line-num">61</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">check_keywords</span>(<span class="ruby-identifier">method</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num">62</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">no_positional_opts</span>
+<span class="line-num">63</span>     <span class="ruby-identifier">deprecate</span>(<span class="ruby-node">&quot;A positional options hash is now deprecated for #{method}. Support for this will be removed in Sequel 6. Switch to passing keywords arguments. Keys given in positional options hash: #{opts.keys.join(&quot;, &quot;)}.&quot;</span>)
+<span class="line-num">64</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">65</span> 
+<span class="line-num">66</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">kw</span>.<span class="ruby-identifier">empty?</span>
+<span class="line-num">67</span>     <span class="ruby-identifier">deprecate</span>(<span class="ruby-node">&quot;Unrecognized keywords given to #{method}: #{kw.keys.join(&quot;, &quot;)}. Backwards compatibility for this will be removed in Sequel 6.&quot;</span>)
+<span class="line-num">68</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">69</span> 
+<span class="line-num">70</span>   <span class="ruby-keyword">nil</span>
+<span class="line-num">71</span> <span class="ruby-keyword">end</span></pre>
+</div>
+</div>
 <div class='method public-class' id='method-method-c-deprecate'>
 <a name='method-c-deprecate'></a>
 <div class='synopsis'>
@@ -155,13 +185,13 @@ Sequel::Deprecation
 [show source]
 </a>
 <pre id='method-c-deprecate_constant-source'>   <span class="ruby-comment"># File lib/sequel/deprecated.rb</span>
-<span class="line-num">62</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">deprecate_constant</span>(<span class="ruby-identifier">mod</span>, <span class="ruby-identifier">constant</span>)
-<span class="line-num">63</span>   <span class="ruby-comment"># simplecov:disable</span>
-<span class="line-num">64</span>   <span class="ruby-keyword">if</span> <span class="ruby-constant">RUBY_VERSION</span> <span class="ruby-operator">&gt;</span> <span class="ruby-string">&#39;2.3&#39;</span>
-<span class="line-num">65</span>   <span class="ruby-comment"># simplecov:enable</span>
-<span class="line-num">66</span>     <span class="ruby-identifier">mod</span>.<span class="ruby-identifier">deprecate_constant</span>(<span class="ruby-identifier">constant</span>)
-<span class="line-num">67</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">68</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">75</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">deprecate_constant</span>(<span class="ruby-identifier">mod</span>, <span class="ruby-identifier">constant</span>)
+<span class="line-num">76</span>   <span class="ruby-comment"># simplecov:disable</span>
+<span class="line-num">77</span>   <span class="ruby-keyword">if</span> <span class="ruby-constant">RUBY_VERSION</span> <span class="ruby-operator">&gt;</span> <span class="ruby-string">&#39;2.3&#39;</span>
+<span class="line-num">78</span>   <span class="ruby-comment"># simplecov:enable</span>
+<span class="line-num">79</span>     <span class="ruby-identifier">mod</span>.<span class="ruby-identifier">deprecate_constant</span>(<span class="ruby-identifier">constant</span>)
+<span class="line-num">80</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">81</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

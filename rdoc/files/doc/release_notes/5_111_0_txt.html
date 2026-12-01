@@ -1,0 +1,79 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang='en'>
+<head>
+<title>5.111.0.txt</title>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+<link href='../../../css/style.css' media='screen' rel='stylesheet' type='text/css'>
+<script type='text/javascript'>
+  function popupCode(url) {
+    window.open(url, "Code", "resizable=yes,scrollbars=yes,toolbar=no,status=no,height=150,width=400")
+  }
+  
+  function toggleCode(id) {
+    var code = document.getElementById(id)
+  
+    code.style.display = code.style.display != 'block' ? 'block' : 'none'
+    return true
+  }
+  
+  // Make codeblocks hidden by default
+  document.writeln('<' + 'style type="text/css">.method .source pre { display: none }<\/style>')
+</script>
+</head>
+<body class='page'>
+<div class='file' id='wrapper'>
+<div class='header'>
+<h1 class='name'>5.111.0.txt
+</h1>
+<div class='paths'>
+doc/release_notes/5.111.0.txt
+</div>
+</div>
+<div id='content'>
+<div id='text'>
+<div id='description'>
+<h1 id="label-New+Features"><a href="#label-New+Features">New Features</a></h1>
+<ul><li>
+<p>Model#validate! has been added, which performs the same validation performed by save. This is useful in the case where you want to separate the validation and persistance parts of save, so you can add logic in between:</p>
+
+<pre class="ruby"><span class="ruby-identifier">model</span>.<span class="ruby-identifier">validate!</span>
+<span class="ruby-comment"># do something with model</span>
+<span class="ruby-identifier">model</span>.<span class="ruby-identifier">save</span>(<span class="ruby-value">validate:</span> <span class="ruby-keyword">false</span>)
+</pre>
+</li><li>
+<p>A virtual_row_core_refinements extension has been added, which enables use of the core refinements inside virtual row blocks. This requires Ruby 4.1+, as it depends on Proc#refined.</p>
+</li><li>
+<p>On SQLite 3.53+, <a href="../../../classes/Sequel.html"><code>Sequel</code></a> now avoids duplicating the table when adding or dropping CHECK or NOT NULL constraints.</p>
+</li><li>
+<p>Database#wait_for_lsn has been added on PostgreSQL 19+ to support WAIT FOR LSN.</p>
+</li></ul>
+
+<h1 id="label-Other+Improvements"><a href="#label-Other+Improvements">Other Improvements</a></h1>
+<ul><li>
+<p><a href="../../../classes/Sequel.html"><code>Sequel</code></a> now uses the proleptic gregorian calendar when creating Date and DateTime instances. This is the calendar that Ruby’s Time uses, as well as the calendar used by most SQL databases.</p>
+</li></ul>
+
+<h1 id="label-Deprecations"><a href="#label-Deprecations">Deprecations</a></h1>
+<ul><li>
+<p>Model#checked_save_failure and raise_on_failure? have added keyword arguments and deprecated the use of a positional options hash. Support for positional hashes will be removed in <a href="../../../classes/Sequel.html"><code>Sequel</code></a> 6.</p>
+</li></ul>
+
+<h1 id="label-Backwards+Compatibility"><a href="#label-Backwards+Compatibility">Backwards Compatibility</a></h1>
+<ul><li>
+<p>Model#save no longer passes the received hash to internal methods such as _valid? and checked_save_failure, as it now only passes the validate keyword to _valid? and the raise_on_failure keyword to checked_save_failure and raise_on_failure?.</p>
+</li></ul>
+</div>
+<div id='context'>
+</div>
+
+</div>
+</div>
+
+<div id='footer-push'></div>
+</div>
+<div id='footer'>
+<a href="https://github.com/jeremyevans/hanna"><strong>Hanna</strong> RDoc template</a>
+</div>
+</body>
+</html>

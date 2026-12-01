@@ -40,6 +40,9 @@ Sequel::Plugins::ValidationContexts::InstanceMethods
 <h2>Methods</h2>
 <h3>Public Instance</h3>
 <ol>
+<li><a href="#method-i-save">save</a></li>
+<li><a href="#method-i-valid-3F">valid?</a></li>
+<li><a href="#method-i-validate-21">validate!</a></li>
 <li><a href="#attribute-i-validation_context">validation_context</a></li>
 </ol>
 </div>
@@ -60,6 +63,80 @@ Sequel::Plugins::ValidationContexts::InstanceMethods
 </td>
 </tr>
 </table>
+</div>
+</div>
+<div id='methods'>
+<h2>Public Instance methods</h2>
+<div class='method public-instance' id='method-method-i-save'>
+<a name='method-i-save'></a>
+<div class='synopsis'>
+<span class='name'>save</span><span class='arguments'>(opts=OPTS)</span>
+
+</div>
+<div class='description'>
+
+</div>
+<div class='source'>
+<a class='source-toggle' href='#' onclick='toggleCode(&#39;method-i-save-source&#39;); return false'>
+[show source]
+</a>
+<pre id='method-i-save-source'>   <span class="ruby-comment"># File lib/sequel/plugins/validation_contexts.rb</span>
+<span class="line-num">41</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">save</span>(<span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
+<span class="line-num">42</span>   <span class="ruby-identifier">validation_context</span> = <span class="ruby-ivar">@validation_context</span>
+<span class="line-num">43</span>   <span class="ruby-ivar">@validation_context</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:validation_context</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:validation_context</span>]
+<span class="line-num">44</span>   <span class="ruby-keyword">super</span>
+<span class="line-num">45</span> <span class="ruby-keyword">ensure</span>
+<span class="line-num">46</span>   <span class="ruby-ivar">@validation_context</span> = <span class="ruby-identifier">validation_context</span> <span class="ruby-keyword">if</span> <span class="ruby-ivar">@validation_context</span>
+<span class="line-num">47</span> <span class="ruby-keyword">end</span></pre>
+</div>
+</div>
+<div class='method public-instance' id='method-method-i-valid-3F'>
+<a name='method-i-valid-3F'></a>
+<div class='synopsis'>
+<span class='name'>valid?</span><span class='arguments'>(opts=OPTS)</span>
+
+</div>
+<div class='description'>
+
+<p>Set validation context before running validations</p>
+
+</div>
+<div class='source'>
+<a class='source-toggle' href='#' onclick='toggleCode(&#39;method-i-valid-3F-source&#39;); return false'>
+[show source]
+</a>
+<pre id='method-i-valid-3F-source'>   <span class="ruby-comment"># File lib/sequel/plugins/validation_contexts.rb</span>
+<span class="line-num">58</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">valid?</span>(<span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
+<span class="line-num">59</span>   <span class="ruby-identifier">validation_context</span> = <span class="ruby-ivar">@validation_context</span>
+<span class="line-num">60</span>   <span class="ruby-ivar">@validation_context</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:validation_context</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:validation_context</span>]
+<span class="line-num">61</span>   <span class="ruby-keyword">super</span>
+<span class="line-num">62</span> <span class="ruby-keyword">ensure</span>
+<span class="line-num">63</span>   <span class="ruby-ivar">@validation_context</span> = <span class="ruby-identifier">validation_context</span> <span class="ruby-keyword">if</span> <span class="ruby-ivar">@validation_context</span>
+<span class="line-num">64</span> <span class="ruby-keyword">end</span></pre>
+</div>
+</div>
+<div class='method public-instance' id='method-method-i-validate-21'>
+<a name='method-i-validate-21'></a>
+<div class='synopsis'>
+<span class='name'>validate!</span><span class='arguments'>(validation_context: nil, validate: nil, raise_on_failure: nil)</span>
+
+</div>
+<div class='description'>
+
+</div>
+<div class='source'>
+<a class='source-toggle' href='#' onclick='toggleCode(&#39;method-i-validate-21-source&#39;); return false'>
+[show source]
+</a>
+<pre id='method-i-validate-21-source'>   <span class="ruby-comment"># File lib/sequel/plugins/validation_contexts.rb</span>
+<span class="line-num">49</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">validate!</span>(<span class="ruby-value">validation_context:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">validate:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">raise_on_failure:</span> <span class="ruby-keyword">nil</span>)
+<span class="line-num">50</span>   <span class="ruby-identifier">valid_context</span> = <span class="ruby-ivar">@validation_context</span>
+<span class="line-num">51</span>   <span class="ruby-ivar">@validation_context</span> = <span class="ruby-identifier">validation_context</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">validation_context</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">52</span>   <span class="ruby-keyword">super</span>(<span class="ruby-value">validate:</span> <span class="ruby-identifier">validate</span>, <span class="ruby-value">raise_on_failure:</span> <span class="ruby-identifier">raise_on_failure</span>)
+<span class="line-num">53</span> <span class="ruby-keyword">ensure</span>
+<span class="line-num">54</span>   <span class="ruby-ivar">@validation_context</span> = <span class="ruby-identifier">valid_context</span> <span class="ruby-keyword">if</span> <span class="ruby-ivar">@validation_context</span>
+<span class="line-num">55</span> <span class="ruby-keyword">end</span></pre>
+</div>
 </div>
 </div>
 </div>

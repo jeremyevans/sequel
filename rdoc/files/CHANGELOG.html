@@ -33,6 +33,21 @@ CHANGELOG
 <div id='content'>
 <div id='text'>
 <div id='description'>
+<h3 id="label-5.111.0+-282026-12-01-29"><a href="#label-5.111.0+-282026-12-01-29"><a href="doc/release_notes/5_111_0_txt.html">5.111.0</a> (2026-12-01)</a></h3>
+<ul><li>
+<p>Use the proleptic gregorian calendar for Date and DateTime (jeremyevans)</p>
+</li><li>
+<p>Avoid duplicating table when adding/dropping CHECK or NOT NULL constraints on SQLite 3.53+ (jeremyevans)</p>
+</li><li>
+<p>Add Database#wait_for_lsn on PostgreSQL 19+ to support WAIT FOR LSN (jeremyevans)</p>
+</li><li>
+<p>Add virtual_row_core_refinements extension, enabling the core refinements inside virtual row blocks (jeremyevans)</p>
+</li><li>
+<p>Add Model#validate! for performing the same validation performed by save (jeremyevans)</p>
+</li><li>
+<p>Change Model#checked_save_failure and raise_on_failure? private methods to accept keyword arguments (jeremyevans)</p>
+</li></ul>
+
 <h3 id="label-5.110.0+-282026-11-01-29"><a href="#label-5.110.0+-282026-11-01-29"><a href="doc/release_notes/5_110_0_txt.html">5.110.0</a> (2026-11-01)</a></h3>
 <ul><li>
 <p>Raise error if attempting to use a quoted identifier containing “ on Oracle (jeremyevans)</p>

@@ -99,6 +99,15 @@ doc/core_extensions.rdoc
 <pre class="ruby"><span class="ruby-identifier">using</span> <span class="ruby-constant">Sequel</span><span class="ruby-operator">::</span><span class="ruby-constant">CoreRefinements</span>
 </pre>
 
+<h3 id="label-In+Virtual+Row+Blocks"><a href="#label-In+Virtual+Row+Blocks">In Virtual Row Blocks</a></h3>
+
+<p>To enable the extensions in <a href="../../classes/Sequel.html"><code>Sequel</code></a> virtual row blocks, you can use the <a href="../lib/sequel/extensions/virtual_row_core_refinements_rb.html">virtual_row_core_refinements</a> extension:</p>
+
+<pre class="ruby"><span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">extension</span> <span class="ruby-value">:virtual_row_core_refinements</span>
+</pre>
+
+<p>This support requires Proc#refined, so it only works in Ruby 4.1+.</p>
+
 <h2 id="label-Core+Extension+Methods"><a href="#label-Core+Extension+Methods">Core Extension Methods</a></h2>
 
 <p>This section will briefly describe all of the methods added to the core classes, and what the alternative method is that doesn’t require the core extensions.</p>

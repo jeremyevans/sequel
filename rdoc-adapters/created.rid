@@ -1,4 +1,4 @@
-Sun, 01 Nov 2026 09:02:56 -0800
+Tue, 01 Dec 2026 10:49:39 -0800
 lib/sequel/adapters/ado/access.rb	Tue, 03 Jun 2025 09:09:55 -0700
 lib/sequel/adapters/ado/mssql.rb	Mon, 28 Jan 2019 08:29:19 -0800
 lib/sequel/adapters/ado.rb	Wed, 21 Oct 2026 18:44:30 -0700
@@ -17,7 +17,7 @@ lib/sequel/adapters/jdbc/sqlanywhere.rb	Sun, 27 Oct 2024 00:06:24 -0700
 lib/sequel/adapters/jdbc/sqlite.rb	Tue, 03 Jun 2025 09:09:55 -0700
 lib/sequel/adapters/jdbc/sqlserver.rb	Tue, 03 Jun 2025 09:09:55 -0700
 lib/sequel/adapters/jdbc/transactions.rb	Fri, 07 Dec 2018 10:50:17 -0800
-lib/sequel/adapters/jdbc.rb	Sun, 06 Sep 2026 22:33:36 -0700
+lib/sequel/adapters/jdbc.rb	Tue, 17 Nov 2026 18:05:52 -0800
 lib/sequel/adapters/mock.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/adapters/mysql.rb	Tue, 18 Aug 2026 18:54:01 -0700
 lib/sequel/adapters/mysql2.rb	Tue, 18 Aug 2026 18:54:01 -0700
@@ -33,9 +33,9 @@ lib/sequel/adapters/shared/db2.rb	Fri, 25 Sep 2026 17:32:02 -0700
 lib/sequel/adapters/shared/mssql.rb	Fri, 25 Sep 2026 17:32:02 -0700
 lib/sequel/adapters/shared/mysql.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/adapters/shared/oracle.rb	Thu, 22 Oct 2026 17:55:23 -0700
-lib/sequel/adapters/shared/postgres.rb	Sat, 03 Oct 2026 18:23:15 -0700
+lib/sequel/adapters/shared/postgres.rb	Tue, 17 Nov 2026 18:05:52 -0800
 lib/sequel/adapters/shared/sqlanywhere.rb	Sun, 06 Sep 2026 09:38:13 -0700
-lib/sequel/adapters/shared/sqlite.rb	Mon, 10 Aug 2026 21:38:42 -0700
+lib/sequel/adapters/shared/sqlite.rb	Sun, 01 Nov 2026 14:18:07 -0800
 lib/sequel/adapters/sqlanywhere.rb	Tue, 21 Sep 2021 14:24:30 -0700
 lib/sequel/adapters/sqlite.rb	Sun, 06 Sep 2026 09:38:13 -0700
 lib/sequel/adapters/tinytds.rb	Tue, 03 Mar 2026 21:13:26 -0800

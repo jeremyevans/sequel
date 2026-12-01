@@ -1,20 +1,20 @@
-Sun, 01 Nov 2026 09:02:30 -0800
+Tue, 01 Dec 2026 10:49:13 -0800
 README.rdoc	Sun, 06 Sep 2026 22:33:36 -0700
-CHANGELOG	Sun, 01 Nov 2026 08:51:37 -0800
+CHANGELOG	Tue, 01 Dec 2026 09:33:56 -0800
 doc/CHANGELOG.old	Mon, 10 Aug 2026 21:10:16 -0700
 MIT-LICENSE	Sat, 14 Mar 2026 13:20:19 -0700
 lib/sequel.rb	Tue, 01 Aug 2017 08:12:00 -0700
 lib/sequel/ast_transformer.rb	Sun, 23 Nov 2025 09:58:00 -0800
 lib/sequel/connection_pool.rb	Fri, 28 Aug 2026 21:20:15 -0700
-lib/sequel/core.rb	Sun, 18 Oct 2026 20:15:18 -0700
+lib/sequel/core.rb	Tue, 17 Nov 2026 18:05:52 -0800
 lib/sequel/database.rb	Tue, 01 Aug 2017 08:12:00 -0700
 lib/sequel/dataset.rb	Fri, 28 Aug 2026 21:20:15 -0700
-lib/sequel/deprecated.rb	Fri, 28 Aug 2026 21:20:15 -0700
+lib/sequel/deprecated.rb	Sun, 01 Nov 2026 13:39:16 -0800
 lib/sequel/exceptions.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/model.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/sql.rb	Sun, 06 Sep 2026 09:38:13 -0700
-lib/sequel/timezones.rb	Fri, 17 Dec 2021 16:59:47 -0800
-lib/sequel/version.rb	Sun, 01 Nov 2026 08:51:37 -0800
+lib/sequel/timezones.rb	Tue, 17 Nov 2026 18:05:52 -0800
+lib/sequel/version.rb	Tue, 01 Dec 2026 09:33:56 -0800
 lib/sequel/connection_pool/sharded_single.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/connection_pool/sharded_threaded.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/connection_pool/sharded_timed_queue.rb	Fri, 28 Aug 2026 21:20:15 -0700
@@ -42,7 +42,7 @@ lib/sequel/database/schema_generator.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/database/schema_methods.rb	Sat, 03 Oct 2026 18:23:15 -0700
 lib/sequel/database/transactions.rb	Sun, 06 Sep 2026 22:33:36 -0700
 lib/sequel/model/associations.rb	Fri, 28 Aug 2026 21:20:15 -0700
-lib/sequel/model/base.rb	Sun, 18 Oct 2026 20:15:18 -0700
+lib/sequel/model/base.rb	Sun, 01 Nov 2026 13:39:16 -0800
 lib/sequel/model/dataset_module.rb	Fri, 11 Oct 2024 15:23:15 -0700
 lib/sequel/model/default_inflections.rb	Tue, 01 Aug 2017 08:12:01 -0700
 lib/sequel/model/errors.rb	Mon, 09 Aug 2021 13:30:01 -0700
@@ -55,7 +55,7 @@ doc/association_basics.rdoc	Mon, 10 Aug 2026 21:10:16 -0700
 doc/bin_sequel.rdoc	Thu, 10 Aug 2017 09:06:47 -0700
 doc/cheat_sheet.rdoc	Fri, 21 Oct 2022 08:19:04 -0700
 doc/code_order.rdoc	Sat, 11 May 2024 10:53:18 -0700
-doc/core_extensions.rdoc	Sun, 06 Sep 2026 22:33:36 -0700
+doc/core_extensions.rdoc	Sun, 01 Nov 2026 13:39:16 -0800
 doc/dataset_basics.rdoc	Wed, 13 Mar 2024 15:32:20 -0700
 doc/dataset_filtering.rdoc	Sun, 23 Nov 2025 09:58:00 -0800
 doc/extensions.rdoc	Sat, 08 Aug 2026 18:51:01 -0700
@@ -213,6 +213,7 @@ doc/release_notes/5.108.0.txt	Tue, 01 Sep 2026 08:35:56 -0700
 doc/release_notes/5.109.0.txt	Thu, 01 Oct 2026 10:12:24 -0700
 doc/release_notes/5.11.0.txt	Wed, 01 Aug 2018 08:13:54 -0700
 doc/release_notes/5.110.0.txt	Sun, 01 Nov 2026 08:51:37 -0800
+doc/release_notes/5.111.0.txt	Tue, 01 Dec 2026 09:33:56 -0800
 doc/release_notes/5.12.0.txt	Fri, 31 Aug 2018 08:39:42 -0700
 doc/release_notes/5.13.0.txt	Mon, 01 Oct 2018 07:21:49 -0700
 doc/release_notes/5.14.0.txt	Thu, 01 Nov 2018 07:32:49 -0700
