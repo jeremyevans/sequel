@@ -2360,6 +2360,16 @@ describe "Database#typecast_value" do
     @db.typecast_value(:date, :year=>Date.today.year, :month=>Date.today.month, :day=>Date.today.day).must_equal Date.today
   end
 
+  it "should typecast date values before the date of calendar reform using the proleptic gregorian calendar" do
+    d = Date.new(1000, 1, 2, Date::GREGORIAN)
+    @db.typecast_value(:date, '1000-01-02').must_equal d
+    @db.typecast_value(:date, :year=>1000, :month=>1, :day=>2).must_equal d
+    @db.typecast_value(:date, Time.utc(1000, 1, 2, 3, 4, 5)).must_equal d
+    @db.typecast_value(:date, DateTime.new(1000, 1, 2, 3, 4, 5, 0, Date::GREGORIAN)).must_equal d
+    @db.typecast_value(:date, DateTime.new(1000, 1, 2, 3, 4, 5)).to_s.must_equal '1000-01-02'
+    @db.typecast_value(:date, :year=>1000, :month=>1, :day=>2).to_s.must_equal '1000-01-02'
+  end
+
   it "should have Sequel.application_to_database_timestamp convert to Sequel.database_timezone" do
     begin
       t = Time.utc(2011, 1, 2, 3, 4, 5) # UTC Time

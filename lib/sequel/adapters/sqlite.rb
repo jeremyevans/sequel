@@ -24,9 +24,9 @@ module Sequel
       when String
         Sequel.string_to_date(s)
       when Integer
-        Date.jd(s)
+        Date.jd(s, Date::GREGORIAN)
       when Float
-        Date.jd(s.to_i)
+        Date.jd(s.to_i, Date::GREGORIAN)
       else
         raise Sequel::Error, "unhandled type when converting to date: #{s.inspect} (#{s.class.inspect})"
       end
@@ -217,7 +217,7 @@ module Sequel
         when Integer
           super(Time.at(s).to_s)
         when Float
-          super(DateTime.jd(s).to_s)
+          super(DateTime.jd(s).gregorian.to_s)
         else
           raise Sequel::Error, "unhandled type when converting to : #{s.inspect} (#{s.class.inspect})"
         end

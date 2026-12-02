@@ -342,6 +342,16 @@ describe "SQLite type conversion" do
     @db[:items].first.must_equal(:a=>Date.jd(i))
   end
 
+  it "should handle integer/float date columns before the date of calendar reform as proleptic gregorian julian date" do
+    @db.create_table(:items){Date :a}
+    i = @db.get(Sequel.cast(Sequel.function(:julianday, '1000-01-02 12:00:00'), Integer))
+    @db[:items].insert(i)
+    @db[:items].get(Sequel.function(:date, :a)).must_equal '1000-01-02'
+    @db[:items].get(:a).to_s.must_equal '1000-01-02'
+    @db[:items].update(:a=>i + 0.1)
+    @db[:items].get(:a).to_s.must_equal '1000-01-02'
+  end
+
   it "should handle integer/float time columns as seconds" do
     @db.create_table(:items){Time :a, :only_time=>true}
     @db[:items].insert(3661)
@@ -367,6 +377,15 @@ describe "SQLite type conversion" do
     @db[:items].first.must_equal(:a=>Time.at(1329825600))
     with_datetime_class_datetime do
       @db[:items].first.must_equal(:a=>DateTime.jd(2455979.5))
+    end
+  end
+
+  it "should handle float datetime columns before the date of calendar reform as proleptic gregorian julian date" do
+    @db.create_table(:items){DateTime :a}
+    @db[:items].insert(2086303.5)
+    @db[:items].first.must_equal(:a=>Time.utc(1000, 1, 1, 12))
+    with_datetime_class_datetime do
+      @db[:items].get(:a).to_s.must_equal '1000-01-01T12:00:00+00:00'
     end
   end
 

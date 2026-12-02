@@ -543,14 +543,16 @@ module Sequel
     # Typecast the value to a Date
     def typecast_value_date(value)
       case value
-      when DateTime, Time
-        Date.new(value.year, value.month, value.day)
+      when DateTime
+        Date.new(value.year, value.month, value.day, value.start)
+      when Time
+        Date.new(value.year, value.month, value.day, Date::GREGORIAN)
       when Date
         value
       when String
         Sequel.string_to_date(typecast_check_string_length(value, 100))
       when Hash
-        Date.new(*[:year, :month, :day].map{|x| typecast_check_length(value[x] || value[x.to_s], 100).to_i})
+        Date.new(*[:year, :month, :day].map{|x| typecast_check_length(value[x] || value[x.to_s], 100).to_i}, Date::GREGORIAN)
       else
         raise InvalidValue, "invalid value for Date: #{value.inspect}"
       end
