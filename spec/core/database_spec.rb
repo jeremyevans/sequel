@@ -3255,6 +3255,8 @@ describe "Database specific exception classes" do
     proc{@db.get(:a)}.must_raise(Sequel::NotNullConstraintViolation)
     @db.sql_state = '23503'
     proc{@db.get(:a)}.must_raise(Sequel::ForeignKeyConstraintViolation)
+    @db.sql_state = '23001'
+    proc{@db.get(:a)}.must_raise(Sequel::ForeignKeyConstraintViolation)
     @db.sql_state = '23505'
     proc{@db.get(:a)}.must_raise(Sequel::UniqueConstraintViolation)
     @db.sql_state = '23513'

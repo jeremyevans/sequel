@@ -1504,6 +1504,14 @@ describe "A PostgreSQL dataset" do
     @db[:atest].select_map(:a).must_equal [1]
   end if DB.server_version >= 90000
 
+  it "should raise Sequel::ForeignKeyConstraintViolation when violating a RESTRICT foreign key constraint" do
+    @db.create_table!(:atest){primary_key :id; foreign_key :aid, :atest, :on_delete=>:restrict, :on_update=>:restrict}
+    @db[:atest].insert(1, nil)
+    @db[:atest].insert(2, 1)
+    proc{@db[:atest].where(:id=>1).update(:id=>3)}.must_raise(Sequel::ForeignKeyConstraintViolation)
+    proc{@db[:atest].where(:id=>1).delete}.must_raise(Sequel::ForeignKeyConstraintViolation)
+  end
+
   it "should support adding foreign key constraints that are not yet valid, and validating them later" do
     @db.create_table!(:atest){primary_key :id; Integer :fk}
     @db[:atest].insert(1, 5)
