@@ -1,5 +1,7 @@
 === master
 
+* Keep the order of composite primary key columns when duplicating tables on SQLite (Asimmirzac)
+
 * Use the proleptic gregorian calendar for integer and float dates and float timestamps in the sqlite adapter (Asimmimx) (#2402)
 
 * Use the proleptic gregorian calendar when typecasting Time to Hash values to date (Asimmimx) (#2402)

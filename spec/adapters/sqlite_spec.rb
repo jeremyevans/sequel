@@ -112,7 +112,24 @@ describe "An SQLite database" do
     @db[:fk].insert(:id=>3, :another_id=>2, :name=>'b')
     proc{@db[:fk].insert(:id=>4, :another_id=>2, :name=>'a')}.must_raise Sequel::ConstraintViolation
   end
-  
+
+  it "should keep order of composite primary key columns when duplicating the table" do
+    @db.create_table(:fk) do
+      Integer :a
+      Integer :b
+      String :c
+
+      primary_key [:b, :a]
+    end
+    @db.alter_table(:fk) do
+      set_column_default :c, 'test'
+    end
+    @db.indexes(:fk, :only_autocreated=>true).values.must_equal [{:unique=>true, :columns=>[:b, :a]}]
+    @db[:fk].insert(:a=>1, :b=>2)
+    @db[:fk].insert(:a=>2, :b=>1)
+    proc{@db[:fk].insert(:a=>1, :b=>2)}.must_raise Sequel::ConstraintViolation
+  end
+
   it "should allow setting current_timestamp_utc to keep CURRENT_* in UTC" do
     begin
       v = @db.current_timestamp_utc
