@@ -427,7 +427,7 @@ module Sequel
 
       # The array of column schema hashes for the current columns in the table
       def defined_columns_for(table)
-        cols = parse_pragma(table, OPTS)
+        cols = parse_pragma(table, :primary_key_position=>true)
         cols.each do |c|
           c[:default] = LiteralString.new(c[:default]).freeze if c[:default]
           c[:type] = c[:db_type]
@@ -447,8 +447,9 @@ module Sequel
         yield def_columns if defined?(yield)
 
         constraints = (opts[:constraints] || []).dup
-        pks = []
-        def_columns.each{|c| pks << c[:name] if c[:primary_key]}
+        # Keep the existing order of the columns in a composite primary key,
+        # which can differ from the order of the columns in the table.
+        pks = def_columns.select{|c| c[:primary_key]}.sort_by{|c| c[:primary_key_position].to_i}.map{|c| c[:name]}
         if pks.length > 1
           constraints << {:type=>:primary_key, :columns=>pks}
           def_columns.each{|c| c[:primary_key] = false if c[:primary_key]}
@@ -550,7 +551,9 @@ module Sequel
           row[:default] = row.delete(:dflt_value)
           row[:default] = nil if blank_object?(row[:default]) || row[:default] == 'NULL'
           row[:db_type] = row.delete(:type)
-          if row[:primary_key] = row.delete(:pk).to_i > 0
+          pk_position = row.delete(:pk).to_i
+          if row[:primary_key] = pk_position > 0
+            row[:primary_key_position] = pk_position if opts[:primary_key_position]
             pks += 1
             # Guess that an integer primary key uses auto increment,
             # since that is Sequel's default and SQLite does not provide
