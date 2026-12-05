@@ -94,9 +94,9 @@ describe "sql_log_normalizer extension" do
   end
 
   it "should preserve the original string encoding" do
-    sql = "SELECT * FROM \"café\" WHERE (a = 1)".dup.force_encoding(Encoding::UTF_8)
+    sql = "SELECT * FROM \"caf\u00E9\" WHERE (a = 1)".dup
     normalized = db.normalize_logged_sql(sql)
     normalized.encoding.must_equal Encoding::UTF_8
-    normalized.must_equal "SELECT * FROM \"café\" WHERE (a = ?)"
+    normalized.must_equal "SELECT * FROM \"caf\u00E9\" WHERE (a = ?)"
   end
 end
