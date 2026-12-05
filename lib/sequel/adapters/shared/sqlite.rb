@@ -449,7 +449,10 @@ module Sequel
         constraints = (opts[:constraints] || []).dup
         # Keep the existing order of the columns in a composite primary key,
         # which can differ from the order of the columns in the table.
-        pks = def_columns.select{|c| c[:primary_key]}.sort_by{|c| c[:primary_key_position].to_i}.map{|c| c[:name]}
+        pks = def_columns.select{|c| c[:primary_key]}.
+          sort_by!{|c| c[:primary_key_position].to_i}.
+          map!{|c| c[:name]}
+
         if pks.length > 1
           constraints << {:type=>:primary_key, :columns=>pks}
           def_columns.each{|c| c[:primary_key] = false if c[:primary_key]}
