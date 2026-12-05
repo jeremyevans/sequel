@@ -84,4 +84,19 @@ describe "sql_log_normalizer extension" do
     db.log_connection_yield("X", nil, :a=>1, :b=>2.3, :c=>'d', :d=>"e\\f\\'g'"){}
     @sql.must_equal "X"
   end
+
+  it "should normalize negative numbers without consuming subtraction operators" do
+    db[:ts].first(:a=>-1, :b=>-2.3)
+    @sql.must_equal "SELECT * FROM ts WHERE ((a = ?) AND (b = ?)) LIMIT ?"
+
+    db.normalize_logged_sql("SELECT a-1, 1-2, (a)-1, \"a\"-1, 'x'-1 FROM ts WHERE a IN (-1, -2.3)").
+      must_equal "SELECT a-?, ?-?, (a)-?, \"a\"-?, ?-? FROM ts WHERE a IN (?, ?)"
+  end
+
+  it "should preserve the original string encoding" do
+    sql = "SELECT * FROM \"café\" WHERE (a = 1)".dup.force_encoding(Encoding::UTF_8)
+    normalized = db.normalize_logged_sql(sql)
+    normalized.encoding.must_equal Encoding::UTF_8
+    normalized.must_equal "SELECT * FROM \"café\" WHERE (a = ?)"
+  end
 end

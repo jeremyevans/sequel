@@ -55,6 +55,7 @@ module Sequel
 
     # Replace literal strings and numbers in SQL with question mark placeholders.
     def normalize_logged_sql(sql)
+      orig_encoding = sql.encoding
       sql = sql.dup
       sql.force_encoding('BINARY')
       start_index = 0
@@ -98,9 +99,9 @@ module Sequel
       end
 
       # Replace integer and decimal floating point numbers
-      sql.gsub!(/\b-?\d+(?:\.\d+)?\b/, '?')
+      sql.gsub!(/(?<!\w)(?:(?<![)"'`\]?])-)?\d+(?:\.\d+)?\b/, '?')
 
-      sql
+      sql.force_encoding(orig_encoding)
     end
   end
 
