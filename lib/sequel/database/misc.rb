@@ -595,7 +595,7 @@ module Sequel
 
     # Typecast the value to a BigDecimal
     def typecast_value_decimal(value)
-      case value
+      v = case value
       when BigDecimal
         value
       when Numeric
@@ -605,6 +605,12 @@ module Sequel
       else
         raise InvalidValue, "invalid value for BigDecimal: #{value.inspect}"
       end
+
+      if v.exponent.abs > 1000
+        raise InvalidValue, "attempt to typecast BigDecimal with too many digits, likely attack"
+      end
+
+      v
     end
 
     # Typecast the value to a Float
