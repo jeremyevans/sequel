@@ -2619,6 +2619,12 @@ describe "Database#typecast_value" do
     end
   end
 
+  it "should raise when typecasting decimal values with too large precision" do
+    ['10e1000', '10e-1003'].each do |i|
+      proc{@db.typecast_value(:decimal, i)}.must_raise Sequel::InvalidValue
+    end
+  end
+
   it "should typecast float values to Float" do
     [1.0, 1, '1.0', BigDecimal('1.0')].each do |i|
       v = @db.typecast_value(:float, i)
@@ -2703,7 +2709,7 @@ describe "Database#typecast_value" do
     @db.typecast_value(:datetime, 'year'=>'2010', 'month'=>'10', 'day'=>'30', 'hour'=>'1', 'minute'=>'2', 'second'=>'3'+s, 'nanos'=>'123456789'+s, 'offset'=>'+0000').must_be_kind_of Time
     @db.typecast_value(:datetime, 'year'=>'2010', 'month'=>'10', 'day'=>'30', 'hour'=>'1', 'minute'=>'2', 'second'=>'3', 'nanos'=>'123456789', 'offset'=>'+0000'+s).must_be_kind_of Time
 
-    @db.typecast_value(:decimal, '1'*1001).must_equal BigDecimal('1'*1001)
+    @db.typecast_value(:decimal, '1'*998).must_equal BigDecimal('1'*998)
     @db.typecast_value(:float, '1.'+'0'*1000).must_equal 1.0
     @db.typecast_value(:integer, '1'*101).must_equal Integer('1'*101)
 
