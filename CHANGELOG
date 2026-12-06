@@ -1,5 +1,7 @@
 === master
 
+* Treat BigDecimal input with too large exponent as invalid when typecasting to integer (jeremyevans)
+
 * Treat input with too large exponent as invalid when typecasting to decimal (jeremyevans)
 
 * [SECURITY] Refuse to literalize numeric literals with too large exponents on databases not supporting exponent numeric literals (jeremyevans)

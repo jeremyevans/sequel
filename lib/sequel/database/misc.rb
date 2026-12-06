@@ -609,7 +609,7 @@ module Sequel
       end
 
       if v.exponent.abs > 1000
-        raise InvalidValue, "attempt to typecast BigDecimal with too many digits, likely attack"
+        raise InvalidValue, "attempt to typecast to BigDecimal with too large exponent, likely attack"
       end
 
       v
@@ -630,6 +630,11 @@ module Sequel
         else
           Integer(value)
         end
+      when BigDecimal
+        if value.exponent.abs > 1000
+          raise InvalidValue, "attempt to typecast BigDecimal with too large exponent to Integer, likely attack"
+        end
+        Integer(value)
       else
         Integer(value)
       end
