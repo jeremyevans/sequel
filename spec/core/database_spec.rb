@@ -2331,6 +2331,16 @@ describe "Database#typecast_value" do
     @db.typecast_value(:integer, "-0x80").must_equal(-128)
   end
 
+  it "should handle typecasting BigDecimal to integer" do
+    @db.typecast_value(:integer, BigDecimal("1")).must_equal 1
+  end
+
+  it "should raise when typecasting BigDecimal values with too large precision to integer" do
+    ['10e1000', '10e-1003'].each do |i|
+      proc{@db.typecast_value(:integer, BigDecimal(i))}.must_raise Sequel::InvalidValue
+    end
+  end
+
   it "should typecast blobs as as Sequel::SQL::Blob" do
     v = @db.typecast_value(:blob, "0x013")
     v.must_be_kind_of(Sequel::SQL::Blob)
