@@ -1276,6 +1276,17 @@ describe "Dataset#literal" do
     @dataset.literal(BigDecimal("-Infinity")).must_equal "'-Infinity'"
   end
 
+  it "should raise for BigDecimal with too large or small an exponent" do
+    proc{@dataset.literal(BigDecimal("10e1000"))}.must_raise Sequel::InvalidValue
+    proc{@dataset.literal(BigDecimal("10e-1003"))}.must_raise Sequel::InvalidValue
+  end
+
+  it "should allow BigDecimal with large exponent when database supports exponent numeric liaterals" do
+    @dataset = @dataset.with_extend{private; def supports_exponent_numeric_literals?; true; end}
+    @dataset.literal(BigDecimal("10e1000")).downcase.must_equal "0.1e1002"
+    @dataset.literal(BigDecimal("10e-1003")).downcase.must_equal "0.1e-1001"
+  end
+
   it "should literalize PlaceholderLiteralStrings correctly" do
     @dataset.literal(Sequel::SQL::PlaceholderLiteralString.new('? = ?', [1, 2])).must_equal '1 = 2'
     @dataset.literal(Sequel::SQL::PlaceholderLiteralString.new('? = ?', [1, 2], true)).must_equal '(1 = 2)'

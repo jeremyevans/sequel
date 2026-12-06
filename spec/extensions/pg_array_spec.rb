@@ -166,7 +166,7 @@ describe "pg_array extension" do
     @db.literal(@m::PGArray.new([nil])).must_equal 'ARRAY[NULL]'
     @db.literal(@m::PGArray.new([nil, 1])).must_equal 'ARRAY[NULL,1]'
     @db.literal(@m::PGArray.new([1.0, 2.5])).must_equal 'ARRAY[1.0,2.5]'
-    @db.literal(@m::PGArray.new([BigDecimal('1'), BigDecimal('2.000000000000000000005')])).must_equal 'ARRAY[1.0,2.000000000000000000005]'
+    @db.literal(@m::PGArray.new([BigDecimal('1'), BigDecimal('2.000000000000000000005')])).downcase.must_equal 'array[0.1e1,0.2000000000000000000005e1]'
     @db.literal(@m::PGArray.new([nil, "NULL"])).must_equal "ARRAY[NULL,'NULL']"
     @db.literal(@m::PGArray.new([nil, "{},[]'\""])).must_equal "ARRAY[NULL,'{},[]''\"']"
   end
@@ -186,7 +186,7 @@ describe "pg_array extension" do
     @db.literal(@m::PGArray.new([nil], :text)).must_equal 'ARRAY[NULL]::text[]'
     @db.literal(@m::PGArray.new([nil, 1], :int8)).must_equal 'ARRAY[NULL,1]::int8[]'
     @db.literal(@m::PGArray.new([1.0, 2.5], :real)).must_equal 'ARRAY[1.0,2.5]::real[]'
-    @db.literal(@m::PGArray.new([BigDecimal('1'), BigDecimal('2.000000000000000000005')], :decimal)).must_equal 'ARRAY[1.0,2.000000000000000000005]::decimal[]'
+    @db.literal(@m::PGArray.new([BigDecimal('1'), BigDecimal('2.000000000000000000005')], :decimal)).downcase.must_equal 'array[0.1e1,0.2000000000000000000005e1]::decimal[]'
     @db.literal(@m::PGArray.new([nil, "NULL"], :varchar)).must_equal "ARRAY[NULL,'NULL']::varchar[]"
     @db.literal(@m::PGArray.new([nil, "{},[]'\""], :"varchar(255)")).must_equal "ARRAY[NULL,'{},[]''\"']::varchar(255)[]"
   end
@@ -242,7 +242,7 @@ describe "pg_array extension" do
     {
       :integer=>{:class=>Integer, :convert=>['1', 1, '1']},
       :float=>{:db_type=>'double precision',  :class=>Float, :convert=>['1.1', 1.1, '1.1']},
-      :decimal=>{:db_type=>'numeric', :class=>BigDecimal, :convert=>['1.00000000000000000000000001', BigDecimal('1.00000000000000000000000001'), '1.00000000000000000000000001']},
+      :decimal=>{:db_type=>'numeric', :class=>BigDecimal, :convert=>['1.00000000000000000000000001', BigDecimal('1.00000000000000000000000001'), '0.100000000000000000000000001e1']},
       :string=>{:db_type=>'text', :class=>String, :convert=>[1, '1', "'1'"]},
       :bigint=>{:class=>Integer, :convert=>['1', 1, '1']},
       :boolean=>{:class=>TrueClass, :convert=>['t', true, 'true']},
@@ -276,7 +276,7 @@ describe "pg_array extension" do
         @db.typecast_value(meth, v).object_id.must_equal(v.object_id)
       end
 
-      @db.literal(@db.typecast_value(meth, [array_in])).must_equal "ARRAY[#{output}]::#{db_type}[]"
+      @db.literal(@db.typecast_value(meth, [array_in])).downcase.must_equal "array[#{output}]::#{db_type}[]"
       @db.literal(@db.typecast_value(meth, [])).must_equal "'{}'::#{db_type}[]"
     end
     proc{@db.typecast_value(:integer_array, {})}.must_raise(Sequel::InvalidValue)

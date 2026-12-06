@@ -730,6 +730,11 @@ module Sequel
         end
       end
 
+      # Oracle supports numeric literals such as 10e2 with full precision.
+      def supports_exponent_numeric_literals?
+        true
+      end
+
       # Oracle supports quoted function names.
       def supports_quoted_function_names?
         true

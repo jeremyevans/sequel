@@ -259,6 +259,13 @@ module Sequel
       supports_cte_in_subqueries?
     end
 
+    # Whether numeric literals such as 10e2 are supported with full precision.
+    # Most SQL databases either do not support such literals or treat them as
+    # decimal/float with limited precision.
+    def supports_exponent_numeric_literals?
+      false
+    end
+
     # Whether the dataset supports the FILTER clause for aggregate functions.
     # If not, support is emulated using CASE.
     def supports_filtered_aggregates?

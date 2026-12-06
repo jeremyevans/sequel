@@ -1,3 +1,9 @@
+=== master
+
+* [SECURITY] Refuse to literalize numeric literals with too large exponents on databases not supporting exponent numeric literals (jeremyevans)
+
+* Use exponent numeric literals for BigDecimal values on PostgreSQL and Oracle (jeremyevans)
+
 === 5.111.0 (2026-12-01)
 
 * Use the proleptic gregorian calendar for Date and DateTime (jeremyevans)
