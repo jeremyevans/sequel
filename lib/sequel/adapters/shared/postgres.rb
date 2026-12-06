@@ -3143,6 +3143,11 @@ module Sequel
         db.server_version(@opts[:server])
       end
 
+      # PostgreSQL supports numeric literals such as 10e2 with full precision.
+      def supports_exponent_numeric_literals?
+        true
+      end
+
       # PostgreSQL 9.4+ supports the FILTER clause for aggregate functions.
       def supports_filtered_aggregates?
         server_version >= 90400

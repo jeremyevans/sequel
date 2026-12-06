@@ -1,5 +1,9 @@
 === master
 
+* [SECURITY] Refuse to literalize numeric literals with too large exponents on databases not supporting exponent numeric literals (jeremyevans)
+
+* Use exponent numeric literals for BigDecimal values on PostgreSQL and Oracle (jeremyevans)
+
 * Fix negative number normalization and preserve encoding in sql_log_normalizer (Asimmirzac) (#2405)
 
 * Keep the order of composite primary key columns when duplicating tables on SQLite (Asimmirzac) (#2404)

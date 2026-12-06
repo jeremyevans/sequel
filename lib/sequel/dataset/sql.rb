@@ -1382,7 +1382,15 @@ module Sequel
 
     # SQL fragment for BigDecimal
     def literal_big_decimal(v)
-      d = v.to_s("F")
+      if supports_exponent_numeric_literals?
+        d = v.to_s
+      else
+        if v.exponent.abs > 1000
+          raise InvalidValue, "attempt to literalize BigDecimal with too many digits, likely attack"
+        end
+        d = v.to_s("F")
+      end
+
       v.nan? || v.infinite? ?  "'#{d}'" : d
     end
 

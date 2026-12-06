@@ -508,10 +508,8 @@ module Sequel
           ''
         when Time, Date
           ds.literal_date_or_time(k, true)
-        when Integer, Float
+        when Integer, Float, BigDecimal
           k.to_s
-        when BigDecimal
-          k.to_s('F')
         when LiteralString
           k
         when String
