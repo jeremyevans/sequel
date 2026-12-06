@@ -1,4 +1,4 @@
-Tue, 01 Dec 2026 10:49:39 -0800
+Sun, 06 Dec 2026 09:43:47 -0800
 lib/sequel/adapters/ado/access.rb	Tue, 03 Jun 2025 09:09:55 -0700
 lib/sequel/adapters/ado/mssql.rb	Mon, 28 Jan 2019 08:29:19 -0800
 lib/sequel/adapters/ado.rb	Wed, 21 Oct 2026 18:44:30 -0700
@@ -32,12 +32,12 @@ lib/sequel/adapters/shared/access.rb	Wed, 21 Oct 2026 18:44:30 -0700
 lib/sequel/adapters/shared/db2.rb	Fri, 25 Sep 2026 17:32:02 -0700
 lib/sequel/adapters/shared/mssql.rb	Fri, 25 Sep 2026 17:32:02 -0700
 lib/sequel/adapters/shared/mysql.rb	Mon, 10 Aug 2026 21:10:16 -0700
-lib/sequel/adapters/shared/oracle.rb	Thu, 22 Oct 2026 17:55:23 -0700
-lib/sequel/adapters/shared/postgres.rb	Tue, 17 Nov 2026 18:05:52 -0800
+lib/sequel/adapters/shared/oracle.rb	Sun, 06 Dec 2026 09:05:25 -0800
+lib/sequel/adapters/shared/postgres.rb	Sun, 06 Dec 2026 09:05:25 -0800
 lib/sequel/adapters/shared/sqlanywhere.rb	Sun, 06 Sep 2026 09:38:13 -0700
-lib/sequel/adapters/shared/sqlite.rb	Sun, 01 Nov 2026 14:18:07 -0800
+lib/sequel/adapters/shared/sqlite.rb	Sun, 06 Dec 2026 09:43:04 -0800
 lib/sequel/adapters/sqlanywhere.rb	Tue, 21 Sep 2021 14:24:30 -0700
-lib/sequel/adapters/sqlite.rb	Sun, 06 Sep 2026 09:38:13 -0700
+lib/sequel/adapters/sqlite.rb	Sun, 06 Dec 2026 09:43:04 -0800
 lib/sequel/adapters/tinytds.rb	Tue, 03 Mar 2026 21:13:26 -0800
 lib/sequel/adapters/trilogy.rb	Mon, 07 Sep 2026 10:33:40 -0700
 lib/sequel/adapters/utils/columns_limit_1.rb	Wed, 13 Oct 2021 12:18:25 -0700

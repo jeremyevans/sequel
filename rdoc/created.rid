@@ -1,6 +1,6 @@
-Tue, 01 Dec 2026 10:49:13 -0800
+Sun, 06 Dec 2026 09:43:21 -0800
 README.rdoc	Sun, 06 Sep 2026 22:33:36 -0700
-CHANGELOG	Tue, 01 Dec 2026 09:33:56 -0800
+CHANGELOG	Sun, 06 Dec 2026 09:43:04 -0800
 doc/CHANGELOG.old	Mon, 10 Aug 2026 21:10:16 -0700
 MIT-LICENSE	Sat, 14 Mar 2026 13:20:19 -0700
 lib/sequel.rb	Tue, 01 Aug 2017 08:12:00 -0700
@@ -14,7 +14,7 @@ lib/sequel/exceptions.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/model.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/sql.rb	Sun, 06 Sep 2026 09:38:13 -0700
 lib/sequel/timezones.rb	Tue, 17 Nov 2026 18:05:52 -0800
-lib/sequel/version.rb	Tue, 01 Dec 2026 09:33:56 -0800
+lib/sequel/version.rb	Sun, 06 Dec 2026 09:43:04 -0800
 lib/sequel/connection_pool/sharded_single.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/connection_pool/sharded_threaded.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/connection_pool/sharded_timed_queue.rb	Fri, 28 Aug 2026 21:20:15 -0700
@@ -24,19 +24,19 @@ lib/sequel/connection_pool/timed_queue.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/dataset/actions.rb	Sun, 06 Sep 2026 09:38:13 -0700
 lib/sequel/dataset/dataset_module.rb	Wed, 13 Mar 2024 15:31:48 -0700
 lib/sequel/dataset/deprecated_singleton_class_methods.rb	Thu, 16 Jan 2025 09:58:39 -0800
-lib/sequel/dataset/features.rb	Fri, 28 Aug 2026 21:20:15 -0700
+lib/sequel/dataset/features.rb	Sun, 06 Dec 2026 09:05:25 -0800
 lib/sequel/dataset/graph.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/dataset/misc.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/dataset/placeholder_literalizer.rb	Tue, 03 Mar 2026 21:13:26 -0800
 lib/sequel/dataset/prepared_statements.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/dataset/query.rb	Fri, 28 Aug 2026 21:20:15 -0700
-lib/sequel/dataset/sql.rb	Mon, 07 Sep 2026 10:33:40 -0700
+lib/sequel/dataset/sql.rb	Sun, 06 Dec 2026 09:05:25 -0800
 lib/sequel/database/connecting.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/database/dataset.rb	Tue, 28 Mar 2023 14:16:05 -0700
 lib/sequel/database/dataset_defaults.rb	Tue, 22 Apr 2025 00:20:10 -0700
 lib/sequel/database/features.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/database/logging.rb	Fri, 30 Aug 2019 08:15:18 -0700
-lib/sequel/database/misc.rb	Sun, 06 Sep 2026 22:33:36 -0700
+lib/sequel/database/misc.rb	Sun, 06 Dec 2026 09:43:04 -0800
 lib/sequel/database/query.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/database/schema_generator.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/database/schema_methods.rb	Sat, 03 Oct 2026 18:23:15 -0700

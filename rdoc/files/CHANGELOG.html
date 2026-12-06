@@ -33,6 +33,18 @@ CHANGELOG
 <div id='content'>
 <div id='text'>
 <div id='description'>
+<h3 id="label-5.111.1+-282026-12-06-29"><a href="#label-5.111.1+-282026-12-06-29">5.111.1 (2026-12-06)</a></h3>
+<ul><li>
+<p>Treat BigDecimal input with too large exponent as invalid when typecasting to integer (jeremyevans)</p>
+</li><li>
+<p>Treat input with too large exponent as invalid when typecasting to decimal (jeremyevans)</p>
+</li><li><table class="rdoc-list label-list"><tbody><tr><td class='label'>SECURITY</td><td>
+<p>Refuse to literalize numeric literals with too large exponents on databases not supporting exponent numeric literals (jeremyevans)</p>
+</td></tr></tbody></table>
+</li><li>
+<p>Use exponent numeric literals for BigDecimal values on PostgreSQL and Oracle (jeremyevans)</p>
+</li></ul>
+
 <h3 id="label-5.111.0+-282026-12-01-29"><a href="#label-5.111.0+-282026-12-01-29"><a href="doc/release_notes/5_111_0_txt.html">5.111.0</a> (2026-12-01)</a></h3>
 <ul><li>
 <p>Use the proleptic gregorian calendar for Date and DateTime (jeremyevans)</p>

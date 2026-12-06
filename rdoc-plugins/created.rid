@@ -1,4 +1,4 @@
-Tue, 01 Dec 2026 10:49:42 -0800
+Sun, 06 Dec 2026 09:43:50 -0800
 lib/sequel/extensions/_model_constraint_validations.rb	Tue, 24 Jan 2017 12:27:29 -0800
 lib/sequel/extensions/_model_pg_row.rb	Tue, 11 Oct 2022 13:37:12 -0700
 lib/sequel/extensions/_pretty_table.rb	Mon, 10 Aug 2026 21:10:16 -0700
@@ -64,7 +64,7 @@ lib/sequel/extensions/pg_json.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/pg_json_ops.rb	Sun, 06 Sep 2026 09:38:13 -0700
 lib/sequel/extensions/pg_loose_count.rb	Fri, 02 Oct 2026 16:00:51 -0700
 lib/sequel/extensions/pg_multirange.rb	Tue, 26 Aug 2025 15:04:09 -0700
-lib/sequel/extensions/pg_range.rb	Fri, 28 Aug 2026 21:20:15 -0700
+lib/sequel/extensions/pg_range.rb	Sun, 06 Dec 2026 09:05:25 -0800
 lib/sequel/extensions/pg_range_ops.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/pg_row.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/pg_row_ops.rb	Fri, 28 Aug 2026 21:20:15 -0700
@@ -88,7 +88,7 @@ lib/sequel/extensions/set_literalizer.rb	Sun, 23 Nov 2025 09:58:00 -0800
 lib/sequel/extensions/split_array_nil.rb	Sun, 23 Nov 2025 09:58:00 -0800
 lib/sequel/extensions/sql_comments.rb	Wed, 21 Oct 2026 18:44:30 -0700
 lib/sequel/extensions/sql_expr.rb	Fri, 14 Oct 2016 13:06:50 -0700
-lib/sequel/extensions/sql_log_normalizer.rb	Mon, 10 Aug 2026 21:10:16 -0700
+lib/sequel/extensions/sql_log_normalizer.rb	Sun, 06 Dec 2026 09:43:04 -0800
 lib/sequel/extensions/sqlite_json_ops.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/stdio_logger.rb	Mon, 01 Jul 2024 16:32:10 -0700
 lib/sequel/extensions/string_agg.rb	Mon, 10 Aug 2026 21:10:16 -0700
