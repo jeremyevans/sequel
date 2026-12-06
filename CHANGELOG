@@ -1,4 +1,4 @@
-=== master
+=== 5.111.1 (2026-12-06)
 
 * Treat BigDecimal input with too large exponent as invalid when typecasting to integer (jeremyevans)
 
