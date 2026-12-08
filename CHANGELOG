@@ -1,5 +1,7 @@
 === master
 
+* Add Database#repack on PostgreSQL 19+ (jeremyevans)
+
 * Treat BigDecimal input with too large exponent as invalid when typecasting to integer (jeremyevans)
 
 * Treat input with too large exponent as invalid when typecasting to decimal (jeremyevans)

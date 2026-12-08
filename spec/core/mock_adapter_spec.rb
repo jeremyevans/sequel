@@ -524,6 +524,20 @@ describe "PostgreSQL support" do
     @db = Sequel.mock(:host=>'postgres')
   end
 
+  it "should support repack" do
+    @db.repack.must_be_nil
+    @db.repack(table: :test, verbose: true, index: :test_i_idx).must_be_nil
+    @db.repack(table: :test, verbose: true, analyze: true, concurrently: true, index: :test_i_idx).must_be_nil
+    @db.sqls.must_equal [
+      "REPACK USING INDEX",
+      'REPACK (VERBOSE) "test" USING INDEX "test_i_idx"',
+      'REPACK (VERBOSE, ANALYZE, CONCURRENTLY) "test" USING INDEX "test_i_idx"']
+
+    db = Sequel.connect("mock://postgres", :servers=>{:test=>{}})
+    db.repack(server: :test)
+    db.sqls.must_equal ['REPACK USING INDEX -- test']
+  end
+
   it "should support savepoints" do
     @db.transaction{@db.transaction(:savepoint=>true){}}
     @db.sqls.must_equal ["BEGIN", "SAVEPOINT autopoint_1", "RELEASE SAVEPOINT autopoint_1", "COMMIT"]

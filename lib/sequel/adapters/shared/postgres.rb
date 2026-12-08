@@ -778,6 +778,76 @@ module Sequel
         remove_all_cached_schemas
       end
 
+      # Runs REPACK, rewriting the physical table based on column or index values,
+      # with clauses depending on the given arguments:
+      # +table+ :: The table to repack. If not given, repacks all tables the user is able to.
+      # +columns+ :: The columns of the table on which to base the repack.
+      # +index+ :: The index for the table on which to base the repack. If this is true,
+      #            uses the USING INDEX clause with no specific index name.
+      # +verbose+ :: Use the VERBOSE option
+      # +analyze+ :: Use the ANALYZE option
+      # +concurrently+ :: Use the CONCURRENTLY option
+      # +server+ :: Execute the command on the given server
+      #
+      # Examples:
+      #
+      #   DB.repack
+      #   # REPACK USING INDEX
+      #
+      #   DB.repack(table: :t, index: :i, verbose: true)
+      #   # REPACK (VERBOSE) t USING INDEX i
+      #
+      #   DB.repack(table: :t, columns: [:c], analyze: true, concurrently: true)
+      #   # REPACK (ANALYZE, CONCURRENTLY) t (c)
+      def repack(table: nil, columns: nil, index: nil, verbose: false, analyze: false, concurrently: false, server: nil)
+        sql = String.new
+        sql << "REPACK"
+        analyze = true if columns
+
+        if verbose || analyze || concurrently
+          sql << " ("
+          comma = ""
+
+          if verbose
+            sql << "VERBOSE"
+            comma = ", "
+          end
+
+          if analyze
+            sql << comma << "ANALYZE"
+            comma = ", "
+          end
+
+          if concurrently
+            sql << comma << "CONCURRENTLY"
+          end
+
+          sql << ")"
+        end
+
+        if table
+          sql << " " << literal(table)
+
+          if columns
+            sql << ' ('
+            schema_utility_dataset.send(:identifier_list_append, sql, columns)
+            sql << ')'
+          end
+        else
+          index = true
+        end
+
+        if index
+          sql << " USING INDEX"
+          unless index == true
+            sql << " " << literal(index)
+          end
+        end
+
+        execute_ddl(sql, server: server)
+        nil
+      end
+
       # Refresh the materialized view with the given name.
       # 
       #   DB.refresh_view(:items_view)

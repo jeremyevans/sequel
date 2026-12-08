@@ -344,6 +344,22 @@ describe 'A PostgreSQL database' do
       @db.drop_table?(:test2)
     end
   end if DB.server_version >= 110000
+
+  it "should support repack" do
+    @db.create_table(:test){Integer :i, primary_key: {name: :test_i_idx}}
+    @db.repack(table: :test).must_be_nil
+    @db.repack(table: :test, columns: [:i]).must_be_nil
+    @db.repack(table: :test, index: :test_i_idx).must_be_nil
+    @db.repack(table: :test, analyze: true, index: :test_i_idx).must_be_nil
+    @db.repack(table: :test, concurrently: true, index: :test_i_idx).must_be_nil
+
+    if false
+      # Skip these by default to avoid logging to stderr
+      @db.repack.must_be_nil
+      @db.repack(table: :test, verbose: true, index: :test_i_idx).must_be_nil
+      @db.repack(table: :test, verbose: true, analyze: true, concurrently: true, index: :test_i_idx).must_be_nil
+    end
+  end if DB.server_version >= 190000
 end
 
 describe "PostgreSQL", '#create_table' do
