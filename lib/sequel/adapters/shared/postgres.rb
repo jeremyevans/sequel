@@ -2046,7 +2046,7 @@ module Sequel
       end
 
       MIN_DATE = Date.new(-4713, 11, 24, Date::GREGORIAN)
-      MAX_DATE = Date.new(5874897, 12, 31)
+      MAX_DATE = Date.new(5874897, 12, 31, Date::GREGORIAN)
       MIN_TIMESTAMP = Time.utc(-4713, 11, 24).freeze
       MAX_TIMESTAMP = (Time.utc(294277) - Rational(1, 1000000)).freeze
       TYPTYPE_METHOD_MAP = {
