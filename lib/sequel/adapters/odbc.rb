@@ -120,7 +120,7 @@ module Sequel
         when ::ODBC::Time
           Sequel::SQLTime.create(v.hour, v.minute, v.second)
         when ::ODBC::Date
-          Date.new(v.year, v.month, v.day)
+          Date.new(v.year, v.month, v.day, Date::GREGORIAN)
         else
           if t == ::ODBC::SQL_BIT
             v == 1

@@ -68,7 +68,7 @@ module Sequel
 
     date = Object.new
     def date.call(v)
-      Date.new(v.year, v.month, v.day)
+      Date.new(v.year, v.month, v.day, Date::GREGORIAN)
     end
 
     CONVERSION_PROCS = {}
