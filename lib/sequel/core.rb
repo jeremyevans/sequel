@@ -174,6 +174,7 @@ module Sequel
     #   Sequel.extension(:blank)
     #   Sequel.extension(:core_extensions, :named_timezones)
     def extension(*extensions)
+      sc = singleton_class
       extensions.each do |e|
         e = e.to_s
 
@@ -181,7 +182,7 @@ module Sequel
           raise Error, "cannot use extension with ../ for security reasons"
         end
 
-        Kernel.require("sequel/extensions/#{e}")
+        sc.send(:require, "sequel/extensions/#{e}") # SEQUEL6: Switch to plain require
       end
     end
     

@@ -1,5 +1,7 @@
 === master
 
+* Make Sequel.extension call Kernel#require instead of Kernel.require (jeremyevans) (#2408)
+
 * Use the proleptic gregorian calendar in the ado and odbc adapters (jeremyevans)
 
 * Add Database#repack on PostgreSQL 19+ (jeremyevans)
