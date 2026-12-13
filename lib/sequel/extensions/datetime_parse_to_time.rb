@@ -24,7 +24,7 @@ module Sequel::DateTimeParseToTime
       # Whether this is fully branch covered depends on the order in which the specs are run.
       v = handle_date_parse_input(v) if respond_to?(:handle_date_parse_input, true)
       # simplecov:enable
-      t = DateTime.parse(v).to_time
+      t = DateTime.parse(v, true, Date::GREGORIAN).to_time
       case application_timezone
       when nil, :local
         t = t.localtime

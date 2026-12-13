@@ -29,6 +29,12 @@ describe "datetime_parse_to_time extension" do
     Sequel.default_timezone = nil
   end
   
+  it "should use the proleptic gregorian calendar for UTC timestamps without offsets" do
+    Sequel.default_timezone = :utc
+    Sequel.database_to_application_timestamp("1500-03-01 12:00:00").must_equal Time.utc(1500, 3, 1, 12)
+    Sequel.database_to_application_timestamp("1582-10-10 12:00:00").must_equal Time.utc(1582, 10, 10, 12)
+  end
+
   it "should handle conversions during invalid localtimes" do
     # This only checks of a couple of times that may be invalid.
     # You can run with TZ=Europe/Berlin or TZ=US/Pacific
