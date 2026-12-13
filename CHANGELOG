@@ -1,5 +1,7 @@
 === master
 
+* Use the proleptic gregorian calendar in the datetime_parse_to_time extension (ChinesePrince07) (#2410)
+
 * Make Sequel.extension call Kernel#require instead of Kernel.require (jeremyevans) (#2408)
 
 * Use the proleptic gregorian calendar in the ado and odbc adapters (jeremyevans)
