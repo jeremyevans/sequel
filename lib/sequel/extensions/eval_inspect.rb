@@ -42,19 +42,13 @@ module Sequel
         datepart = "%Y-%m-%dT" unless obj.is_a?(Sequel::SQLTime)
         "#{obj.class}.parse(#{obj.strftime("#{datepart}%T.%N%z").inspect})#{'.utc' if obj.utc?}"
       when DateTime
-        "DateTime.parse(#{obj.strftime('%FT%T.%N%z').inspect}#{', true, Date::GREGORIAN' if eval_inspect_gregorian?(obj)})"
+        "DateTime.parse(#{obj.strftime('%FT%T.%N%z').inspect}#{', true, Date::GREGORIAN' if obj.start == Date::GREGORIAN})"
       when Date
         # Ignore offset
-        "Date.new(#{obj.year}, #{obj.month}, #{obj.day}#{', Date::GREGORIAN' if eval_inspect_gregorian?(obj)})"
+        "Date.new(#{obj.year}, #{obj.month}, #{obj.day}#{', Date::GREGORIAN' if obj.start == Date::GREGORIAN})"
       else
         obj.inspect
       end
-    end
-
-    private
-
-    def eval_inspect_gregorian?(obj)
-      obj.jd < Date::ITALY && !obj.julian?
     end
   end
 

@@ -1,5 +1,7 @@
 === master
 
+* Keep date of calendar reform start date for Date/DateTime in the eval inspect extension (basil-k-aji-dev, jeremyevans) (#2412)
+
 * Use the proleptic gregorian calendar in the datetime_parse_to_time extension (ChinesePrince07) (#2410)
 
 * Make Sequel.extension call Kernel#require instead of Kernel.require (jeremyevans) (#2408)
