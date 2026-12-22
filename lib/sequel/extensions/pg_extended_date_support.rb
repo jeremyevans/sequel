@@ -23,6 +23,7 @@ module Sequel
   module Postgres
     module ExtendedDateSupport
       DATETIME_YEAR_1 = DateTime.new(1)
+      GREGORIAN_DATETIME_YEAR_1 = DateTime.new(1, 1, 1, 0, 0, 0, 0, Date::GREGORIAN)
       TIME_YEAR_1 = Time.at(-62135596800).utc
       INFINITE_TIMESTAMP_STRINGS = ['infinity'.freeze, '-infinity'.freeze].freeze
       INFINITE_DATETIME_VALUES = ([PLUS_INFINITY, MINUS_INFINITY] + INFINITE_TIMESTAMP_STRINGS).freeze
@@ -199,7 +200,7 @@ module Sequel
 
         # Handle BC DateTime objects.
         def literal_datetime(date)
-          if date < DATETIME_YEAR_1
+          if date < (date.julian? ? DATETIME_YEAR_1 : GREGORIAN_DATETIME_YEAR_1)
             date <<= ((date.year) * 24 - 12)
             date = db.from_application_timestamp(date)
             minutes = (date.offset * 1440).to_i
