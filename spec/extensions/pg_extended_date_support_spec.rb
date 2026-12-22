@@ -119,6 +119,10 @@ describe "pg_extended_date_support extension" do
   it "should format BC and AD datetimes" do
     @db.literal(DateTime.new(-1199, 2, 15, 14, 13, 20)).must_equal "'1200-02-15 14:13:20.000000+0000 BC'"
     @db.literal(DateTime.new(1200, 2, 15, 14, 13, 20)).must_equal "'1200-02-15 14:13:20.000000+0000'"
+    @db.literal(DateTime.new(1, 1, 1, 0, 0, 0)).must_equal "'0001-01-01 00:00:00.000000+0000'"
+    @db.literal(DateTime.new(0, 12, 31, 14, 13, 20)).must_equal "'0001-12-31 14:13:20.000000+0000 BC'"
+    @db.literal(DateTime.new(0, 12, 31, 14, 13, 20, 0, Date::GREGORIAN)).must_equal "'0001-12-31 14:13:20.000000+0000 BC'"
+    @db.literal(DateTime.new(1, 1, 1, 0, 0, 0, 0, Date::GREGORIAN)).must_equal "'0001-01-01 00:00:00.000000+0000'"
   end
 
   it "should format BC and AD times" do
