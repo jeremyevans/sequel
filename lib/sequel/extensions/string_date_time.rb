@@ -15,7 +15,7 @@
 class String
   # Converts a string into a Date object.
   def to_date
-    Date.parse(self, Sequel.convert_two_digit_years)
+    Date.parse(self, Sequel.convert_two_digit_years, Date::GREGORIAN)
   rescue => e
     raise Sequel.convert_exception_class(e, Sequel::InvalidValue)
   end
@@ -24,7 +24,7 @@ class String
   def to_datetime
     Sequel::Deprecation.deprecate("String#to_datetime is deprecated and will be removed in Sequel 6.")
     begin
-      DateTime.parse(self, Sequel.convert_two_digit_years)
+      DateTime.parse(self, Sequel.convert_two_digit_years, Date::GREGORIAN)
     rescue => e
       raise Sequel.convert_exception_class(e, Sequel::InvalidValue)
     end
@@ -34,7 +34,7 @@ class String
   # value of Sequel.datetime_class
   def to_sequel_time # SEQUEL6: Simplify making an alias to to_time
     if Sequel.datetime_class == DateTime
-      DateTime.parse(self, Sequel.convert_two_digit_years)
+      DateTime.parse(self, Sequel.convert_two_digit_years, Date::GREGORIAN)
     else
       Sequel.datetime_class.parse(self)
     end
