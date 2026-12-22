@@ -23,8 +23,9 @@ module Sequel
   module Postgres
     module ExtendedDateSupport
       DATETIME_YEAR_1 = DateTime.new(1)
-      GREGORIAN_DATETIME_YEAR_1 = DateTime.new(1, 1, 1, 0, 0, 0, 0, Date::GREGORIAN)
+      Deprecation.deprecate_constant(self, :DATETIME_YEAR_1)
       TIME_YEAR_1 = Time.at(-62135596800).utc
+      Deprecation.deprecate_constant(self, :TIME_YEAR_1)
       INFINITE_TIMESTAMP_STRINGS = ['infinity'.freeze, '-infinity'.freeze].freeze
       INFINITE_DATETIME_VALUES = ([PLUS_INFINITY, MINUS_INFINITY] + INFINITE_TIMESTAMP_STRINGS).freeze
       PLUS_DATE_INFINITY = Date::Infinity.new
@@ -200,7 +201,7 @@ module Sequel
 
         # Handle BC DateTime objects.
         def literal_datetime(date)
-          if date < (date.julian? ? DATETIME_YEAR_1 : GREGORIAN_DATETIME_YEAR_1)
+          if date.year < 1
             date <<= ((date.year) * 24 - 12)
             date = db.from_application_timestamp(date)
             minutes = (date.offset * 1440).to_i
@@ -236,7 +237,7 @@ module Sequel
 
           # Work around JRuby bug #4822 in Time#to_datetime for times before date of calendar reform
           def literal_time(time)
-            if time < TIME_YEAR_1
+            if time.year < 1
               literal_datetime(DateTime.parse(super, true, Date::GREGORIAN))
             else
               super
@@ -246,7 +247,7 @@ module Sequel
         else
           # Handle BC Time objects.
           def literal_time(time)
-            if time < TIME_YEAR_1
+            if time.year < 1
               time = db.from_application_timestamp(time)
               time.strftime("'#{sprintf('%04i', time.year.abs+1)}-%m-%d %H:%M:%S.%6N#{sprintf("%+03i%02i", *(time.utc_offset/RATIONAL_60).divmod(60))} BC'")
             else

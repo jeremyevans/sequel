@@ -1,5 +1,7 @@
 === master
 
+* Handle gregorian dates near the end of year 0 correctly in the pg_extended_date_support extension (basil-k-aji-dev, jeremyevans) (#2413)
+
 * Keep date of calendar reform start date for Date/DateTime in the eval inspect extension (basil-k-aji-dev, jeremyevans) (#2412)
 
 * Use the proleptic gregorian calendar in the datetime_parse_to_time extension (ChinesePrince07) (#2410)
