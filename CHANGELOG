@@ -1,5 +1,7 @@
 === master
 
+* [SECURITY] Separate negative numbers from a preceding minus sign when literalizing (ZackaryLoevseth) (GHSA-q745-9x5r-c442)
+
 * Fix handling of integer and string offset values when typecasting array/hash to Time (jeremyevans)
 
 * [SECURITY] Fix potential denial of service when typecasting array/hash to Time (7a6163, jeremyevans) (GHSA-qc2m-xqf2-rm7v)

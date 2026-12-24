@@ -426,6 +426,14 @@ describe "Dataset#where" do
     @dataset.where(Sequel.lit('price < :price AND id in :ids', :price=>100, :ids=>[1, 2, 3])).select_sql.must_equal "SELECT * FROM test WHERE (price < 100 AND id in (1, 2, 3))"
   end
     
+  it "should separate negative numbers from a preceding minus sign when using placeholder strings" do
+    @dataset.where(Sequel.lit('a-? > 0 AND b = ?', -1, "c\n")).sql.must_equal "SELECT * FROM test WHERE (a- -1 > 0 AND b = 'c\n')"
+    @dataset.where(Sequel.lit('a-:a > 0 AND b = :b', :a=>-1.5, :b=>"c\n")).sql.must_equal "SELECT * FROM test WHERE (a- -1.5 > 0 AND b = 'c\n')"
+    @dataset.where(Sequel.lit(['a-', ' > 0 AND b = '], BigDecimal('-1'), "c\n")).sql.must_equal "SELECT * FROM test WHERE (a- -1.0 > 0 AND b = 'c\n')"
+    @dataset.where(Sequel.lit('a-? > 0 AND b-?', 1, 2)).sql.must_equal "SELECT * FROM test WHERE (a-1 > 0 AND b-2)"
+    @dataset.where(Sequel.lit('a+? > 0', -1)).sql.must_equal "SELECT * FROM test WHERE (a+-1 > 0)"
+  end
+
   it "should not replace named placeholders that don't exist in the hash when using placeholder strings" do
     @dataset.where(Sequel.lit('price < :price AND id in :ids', :price=>100)).select_sql.must_equal "SELECT * FROM test WHERE (price < 100 AND id in :ids)"
   end

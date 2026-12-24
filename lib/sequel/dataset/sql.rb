@@ -60,15 +60,15 @@ module Sequel
           literal_string_append(sql, v)
         end
       when Integer
-        sql << literal_integer(v)
+        literal_number_append(sql, literal_integer(v))
       when Hash
         literal_hash_append(sql, v)
       when SQL::Expression
         literal_expression_append(sql, v)
       when Float
-        sql << literal_float(v)
+        literal_number_append(sql, literal_float(v))
       when BigDecimal
-        sql << literal_big_decimal(v)
+        literal_number_append(sql, literal_big_decimal(v))
       when NilClass
         sql << literal_nil
       when TrueClass
@@ -1460,6 +1460,14 @@ module Sequel
     # SQL fragment for nil
     def literal_nil
       "NULL"
+    end
+
+    # Append numeric literal to SQL string.  Add a space before a negative
+    # number that directly follows a minus sign, as two minus signs would start
+    # an SQL comment on most databases.
+    def literal_number_append(sql, literal)
+      sql << ' ' if literal.start_with?('-') && sql.end_with?('-')
+      sql << literal
     end
 
     # Append a literalization of the object to the given SQL string.
