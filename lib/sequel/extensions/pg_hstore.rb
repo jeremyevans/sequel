@@ -129,7 +129,7 @@ module Sequel
 
         # Parse and unescape a quoted key/value.
         def parse_quoted
-          scan(/(\\"|[^"])*/).gsub(/\\(.)/, '\1')
+          scan(/(\\.|[^"\\])*/).gsub(/\\(.)/, '\1')
         end
       end
 

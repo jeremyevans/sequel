@@ -18,6 +18,7 @@ describe "pg_hstore extension" do
     @c.parse('"a"=>"b", "c"=>NULL').to_hash.must_equal('a'=>'b', 'c'=>nil)
     @c.parse('"a"=>"b", "c"=>"NULL"').to_hash.must_equal('a'=>'b', 'c'=>'NULL')
     @c.parse('"a"=>"b", "c"=>"\\\\ \\"\'=>"').to_hash.must_equal('a'=>'b', 'c'=>'\ "\'=>')
+    @c.parse('"a\\\\"=>"b\\\\", "c"=>"d"').to_hash.must_equal('a\\'=>'b\\', 'c'=>'d')
   end
 
   it "should cache parse results" do
