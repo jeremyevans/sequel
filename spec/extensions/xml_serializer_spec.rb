@@ -107,6 +107,12 @@ describe "Sequel::Plugins::XmlSerializer" do
     Album.from_xml(@album.to_xml(:include=>{:blah=>{}})).blah.must_equal @album.blah
   end
 
+  it "should unescape text when deserializing" do
+    @album.name = "R&B <\u00e9>"
+    Album.from_xml(@album.to_xml).must_equal @album
+    Album.from_xml('<album><name><![CDATA[R&B]]> 1</name></album>').name.must_equal 'R&B 1'
+  end
+
   it "should support #from_xml to set column values" do
     @artist.from_xml('<album><name>AS</name></album>')
     @artist.name.must_equal 'AS'

@@ -260,7 +260,7 @@ module Sequel
             if assocs_hash && assocs_hash[k]
               assocs_present << [k.to_sym, node]
             else
-              hash[k] = node.key?('nil') ? nil : node.children.first.to_s
+              hash[k] = node.key?('nil') ? nil : node.text
             end
           end
 
