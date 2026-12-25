@@ -1,5 +1,7 @@
 === master
 
+* Unescape text when deserializing in the xml_serializer plugin (vikashagarwal) (#2415)
+
 * Use the proleptic gregorian calendar when parsing Date/DateTime in string_date_time extension (basil-k-aji-dev) (#2414)
 
 * Handle gregorian dates near the end of year 0 correctly in the pg_extended_date_support extension (basil-k-aji-dev, jeremyevans) (#2413)
