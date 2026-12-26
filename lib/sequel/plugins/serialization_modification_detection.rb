@@ -36,11 +36,19 @@ module Sequel
       end
       
       module InstanceMethods
-        # Clear the cache of original deserialized values after saving so that it doesn't
-        # show the column is modified after saving.
+        # Compare with the saved data, not the mutable objects returned by the accessors.
         def after_save
           super
-          @original_deserialized_values = @deserialized_values
+          @original_deserialized_values = nil
+          if @deserialized_values
+            @deserialized_values.each do |column, value|
+              # A refresh after inserting may omit a serialized column.  In that
+              # case we cannot reconstruct the saved value lazily from @values.
+              unless @values.has_key?(column)
+                (@original_deserialized_values ||= {})[column] = deserialize_value(column, serialize_value(column, value))
+              end
+            end
+          end
         end
 
         # Detect which serialized columns have changed.
@@ -61,6 +69,12 @@ module Sequel
 
         private
 
+        # The cached originals belong to the values being replaced.
+        def _refresh_set_values(hash)
+          @original_deserialized_values = nil
+          super
+        end
+
         # Duplicate the original deserialized values when duplicating instance.
         def initialize_copy(other)
           super
@@ -79,10 +93,11 @@ module Sequel
 
         # Return the original deserialized value of the column, caching it to improve performance.
         def original_deserialized_value(column)
-          if frozen?
-            @original_deserialized_values[column] || deserialize_value(column, self[column])
-          else
-            (@original_deserialized_values ||= {})[column] ||= deserialize_value(column, self[column])
+          originals = @original_deserialized_values ||= {}
+          originals.fetch(column) do
+            value = deserialize_value(column, self[column])
+            originals[column] = value unless frozen?
+            value
           end
         end
       end
