@@ -49,6 +49,7 @@ jobs:
           - { os: ubuntu-26.04, ruby: 3.3 }
           - { os: ubuntu-26.04, ruby: 3.4 }
           - { os: ubuntu-26.04, ruby: "4.0" }
+          - { os: ubuntu-26.04, ruby: 4.1 }
           - { os: ubuntu-24.04, ruby: jruby-9.3 }
           - { os: ubuntu-26.04, ruby: jruby-9.4 }
           - { os: ubuntu-26.04, ruby: jruby-10.0 }
