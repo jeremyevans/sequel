@@ -1646,7 +1646,7 @@ module Sequel
         # which exception class is generated.
         [/invalid input syntax/, DatabaseError],
         [/duplicate key value violates unique constraint/, UniqueConstraintViolation],
-        [/violates foreign key constraint/, ForeignKeyConstraintViolation],
+        [/violates (RESTRICT setting of )?foreign key constraint/, ForeignKeyConstraintViolation],
         [/violates check constraint/, CheckConstraintViolation],
         [/violates not-null constraint/, NotNullConstraintViolation],
         [/conflicting key value violates exclusion constraint/, ExclusionConstraintViolation],
