@@ -1,5 +1,7 @@
 === master
 
+* Disallow loading adapter files containing ../ to avoid loading arbitrary Ruby files (jeremyevans)
+
 * Detect in-place changes to serialized values after saving in the serialization_modification_detection plugin (CoolCoder54323) (#2417)
 
 * Correctly parse hstore key or value ending in backslash in pg_hstore extension (ZhenyangZent) (#2416)
