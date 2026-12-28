@@ -1,5 +1,7 @@
 === master
 
+* Quote MySQL prepared statement names in the mysql adapter (jeremyevans)
+
 * Quote stored procedure names when using Database#call_sproc in MySQL (jeremyevans)
 
 * Quote transaction IDs when using prepared transactions in H2 (jeremyevans)

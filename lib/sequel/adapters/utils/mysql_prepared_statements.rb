@@ -16,14 +16,15 @@ module Sequel
           ps = prepared_statement(ps_name)
           sql = ps.prepared_sql
           synchronize(opts[:server]) do |conn|
+            qps_name = quote_identifier(ps_name)
             unless conn.prepared_statements[ps_name] == sql
-              _execute(conn, "PREPARE #{ps_name} FROM #{literal(sql)}", opts)
+              _execute(conn, "PREPARE #{qps_name} FROM #{literal(sql)}", opts)
               conn.prepared_statements[ps_name] = sql
             end
             i = 0
             _execute(conn, "SET " + args.map {|arg| "@sequel_arg_#{i+=1} = #{literal(arg)}"}.join(", "), opts) unless args.empty?
             opts = opts.merge(:log_sql=>" (#{sql})") if ps.log_sql
-            _execute(conn, "EXECUTE #{ps_name}#{" USING #{(1..i).map{|j| "@sequel_arg_#{j}"}.join(', ')}" unless i == 0}", opts, &block)
+            _execute(conn, "EXECUTE #{qps_name}#{" USING #{(1..i).map{|j| "@sequel_arg_#{j}"}.join(', ')}" unless i == 0}", opts, &block)
           end
         end
       end
