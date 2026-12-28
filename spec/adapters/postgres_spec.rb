@@ -4047,7 +4047,7 @@ describe 'PostgreSQL hstore handling' do
   before(:all) do
     @db = DB
     @ds = @db[:items]
-    @h = {'a'=>'b', 'c'=>nil, 'd'=>'NULL', 'e'=>'\\\\" \\\' ,=>'}
+    @h = {'a'=>'b', 'c'=>nil, 'd'=>'NULL', 'e'=>'\\\\" \\\' ,=>\\'}
   end
   after do
     @db.drop_table?(:items)

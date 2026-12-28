@@ -71,6 +71,78 @@ describe "serialization_modification_detection plugin" do
     @o4.changed_columns.must_equal []
   end
 
+  it "should detect in-place modifications after saving" do
+    @o1.h[1] = 2
+    @o1.save
+    @o1.h[3] = 4
+    @o1.changed_columns.must_equal [:h]
+
+    @o2.h[1] = 2
+    @o2.save_changes
+    DB.sqls
+    @o2.h[3] = 4
+    @o2.changed_columns.must_equal [:h]
+    @o2.save_changes
+    DB.sqls.must_equal ["UPDATE items SET h = '#{YAML.dump(1=>2, 3=>4)}' WHERE (id = 1)"]
+
+    db = Sequel.mock(:fetch=>{:id=>1, :h=>"--- {}\n"}, :numrows=>1, :autoid=>10)
+    def db.schema(*) [[:id, {:primary_key=>true}], [:h, {:type=>:string}]] end
+    def db.supports_schema_parsing?() true end
+    c = Class.new(Sequel::Model(db[:items])) do
+      plugin :serialization, :yaml, :h
+      plugin :serialization_modification_detection
+    end
+    o = c.create(:h=>{})
+    o.h[1] = 2
+    o.changed_columns.must_equal [:h]
+    db.sqls
+    o.save_changes
+    db.sqls.must_equal ["UPDATE items SET h = '#{YAML.dump(1=>2)}' WHERE (id = 10)"]
+
+    o = c.load(:id=>1, :h=>YAML.dump(1=>{2=>3}))
+    o.h[1][2] = 4
+    o.save_changes
+    o.h[1][2] = 5
+    o.changed_columns.must_equal [:h]
+  end
+
+  it "should detect in-place modifications after saving and duplicating" do
+    @o2.h[1] = 2
+    @o2.save
+    @o2.changed_columns.must_equal []
+    o = @o2.dup
+    o.changed_columns.must_equal []
+    @o2.h[3] = 4
+    @o2.changed_columns.must_equal [:h]
+    o.changed_columns.must_equal [:h]
+  end
+
+  it "should detect in-place modifications after saving and freezing" do
+    @o2.h[1] = 2
+    @o2.save
+    @o2.freeze
+    @o2.h[3] = 4
+    @o2.changed_columns.must_equal [:h]
+  end
+
+  it "should clear cached original deserialized values when refreshing" do
+    db = Sequel.mock(:fetch=>{:id=>1, :h=>YAML.dump(9=>9)}, :numrows=>1)
+    def db.schema(*) [[:id, {:primary_key=>true}], [:h, {:type=>:string}]] end
+    def db.supports_schema_parsing?() true end
+    c = Class.new(Sequel::Model(db[:items])) do
+      plugin :serialization, :yaml, :h
+      plugin :serialization_modification_detection
+    end
+    o = c.load(:id=>1, :h=>"--- {}\n")
+    o.h[1] = 2
+    o.changed_columns.must_equal [:h]
+    o.refresh
+    o.h.must_equal(9=>9)
+    o.changed_columns.must_equal []
+    o.h[1] = 2
+    o.changed_columns.must_equal [:h]
+  end
+
   it "should work with frozen objects" do
     @o1.changed_columns.must_equal []
     @o1.h.must_equal({})

@@ -178,8 +178,8 @@ module Sequel
       extensions.each do |e|
         e = e.to_s
 
-        if %r{..[/\\]} =~ e
-          raise Error, "cannot use extension with ../ for security reasons"
+        if %r{[/\\]} =~ e
+          raise Error, "cannot use extension with / for security reasons"
         end
 
         sc.send(:require, "sequel/extensions/#{e}") # SEQUEL6: Switch to plain require

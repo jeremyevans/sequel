@@ -18,7 +18,7 @@ module Sequel
         include AutoCastDateAndTime
 
         def commit_prepared_transaction(transaction_id, opts=OPTS)
-          run("COMMIT TRANSACTION #{transaction_id}".freeze, opts)
+          run("COMMIT TRANSACTION #{quote_identifier(transaction_id)}".freeze, opts)
         end
 
         def database_type
@@ -36,7 +36,7 @@ module Sequel
         end
 
         def rollback_prepared_transaction(transaction_id, opts=OPTS)
-          run("ROLLBACK TRANSACTION #{transaction_id}".freeze, opts)
+          run("ROLLBACK TRANSACTION #{quote_identifier(transaction_id)}".freeze, opts)
         end
 
         # H2 uses an IDENTITY type for primary keys
@@ -70,7 +70,7 @@ module Sequel
         # prepare the transaction for a two-phase commit.
         def commit_transaction(conn, opts=OPTS)
           if (s = opts[:prepare]) && savepoint_level(conn) <= 1
-            log_connection_execute(conn, "PREPARE COMMIT #{s}")
+            log_connection_execute(conn, "PREPARE COMMIT #{quote_identifier(s)}")
           else
             super
           end

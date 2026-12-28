@@ -117,6 +117,10 @@ describe "A new Database" do
     db.pool.must_be_kind_of(Sequel::ConnectionPool)
   end unless ENV['SEQUEL_DEFAULT_CONNECTION_POOL']
 
+  it "should raise Error for ../ in adapter scheme" do
+    proc{Sequel.connect(adapter: '../../foo/bar')}.must_raise Sequel::Error
+  end
+
   it "should just use a :uri option for jdbc with the full connection string" do
     begin
       dbc = Class.new(Sequel::Database) do
@@ -308,8 +312,10 @@ describe "Sequel.extension" do
     proc{Sequel.extension :blah}.must_raise(LoadError)
   end
 
-  it "should not be loadable if they contain ../ or ..\\" do
+  it "should not be loadable if they contain / or \\" do
     proc{Sequel.extension 'foo/../bar'}.must_raise(Sequel::Error)
+    proc{Sequel.extension 'foo/bar'}.must_raise(Sequel::Error)
+    proc{Sequel.extension 'foo\\bar'}.must_raise(Sequel::Error)
   end
 end
 

@@ -72,13 +72,17 @@ module Sequel
     #            subadapters.
     def self.load_adapter(scheme, opts=OPTS)
       map = opts[:map] || ADAPTER_MAP
-      if subdir = opts[:subdir]
-        file = "#{subdir}/#{scheme}"
-      else
-        file = scheme
-      end
-      
       unless obj = Sequel.synchronize{map[scheme]}
+        file = if subdir = opts[:subdir]
+          "#{subdir}/#{scheme}"
+        else
+          scheme.to_s
+        end
+
+        if %r{\.\.[/\\]} =~ file
+          raise Error, "cannot use adapter with ../ for security reasons"
+        end
+
         # attempt to load the adapter file
         begin
           require "sequel/adapters/#{file}"
