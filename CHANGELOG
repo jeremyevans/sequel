@@ -1,5 +1,7 @@
 === master
 
+* Correctly parse hstore key or value ending in backslash in pg_hstore extension (ZhenyangZent) (#2416)
+
 * Unescape text when deserializing in the xml_serializer plugin (vikashagarwal) (#2415)
 
 * Use the proleptic gregorian calendar when parsing Date/DateTime in string_date_time extension (basil-k-aji-dev) (#2414)
