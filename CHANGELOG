@@ -1,5 +1,7 @@
 === master
 
+* Quote table name in sa_describe_query query in Database#schema on SQLAnywhere (jeremyevans)
+
 * Quote MySQL prepared statement names in the mysql adapter (jeremyevans)
 
 * Quote stored procedure names when using Database#call_sproc in MySQL (jeremyevans)

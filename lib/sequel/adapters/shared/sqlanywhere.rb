@@ -27,9 +27,9 @@ module Sequel
 
       def schema_parse_table(table, opts)
         m = output_identifier_meth(opts[:dataset])
-        im = input_identifier_meth(opts[:dataset])
+        qtable = quote_identifier(table)
         metadata_dataset.
-         from{sa_describe_query("select * from #{im.call(table)}").as(:a)}.
+         from{sa_describe_query("select * from #{qtable}").as(:a)}.
          join(Sequel[:syscolumn].as(:b), :table_id=>:base_table_id, :column_id=>:base_column_id).
          order{a[:column_number]}.
          map do |row|
