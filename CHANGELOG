@@ -1,5 +1,7 @@
 === master
 
+* Quote transaction IDs when using prepared transactions in H2 (jeremyevans)
+
 * Do not allow Sequel.extension to load extensions with / or \ (jeremyevans)
 
 * Disallow loading adapter files containing ../ to avoid loading arbitrary Ruby files (jeremyevans)
