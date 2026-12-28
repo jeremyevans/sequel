@@ -665,6 +665,10 @@ module Sequel
         l = l.last - l.first + (l.exclude_end? ? 0 : 1)
       end
       l = l.to_i if l.is_a?(String) && !l.is_a?(LiteralString)
+      if l.is_a?(Numeric) && !l.is_a?(Integer)
+        raise(Error, 'Limits must be integers') unless l.real? && l.finite? && l == l.to_i
+        l = l.to_i
+      end
       if l.is_a?(Integer)
         raise(Error, 'Limits must be greater than or equal to 1') unless l >= 1
       end
@@ -770,6 +774,10 @@ module Sequel
     #   DB[:items].offset(10) # SELECT * FROM items OFFSET 10
     def offset(o)
       o = o.to_i if o.is_a?(String) && !o.is_a?(LiteralString)
+      if o.is_a?(Numeric) && !o.is_a?(Integer)
+        raise(Error, 'Offsets must be integers') unless o.real? && o.finite? && o == o.to_i
+        o = o.to_i
+      end
       if o.is_a?(Integer)
         raise(Error, 'Offsets must be greater than or equal to 0') unless o >= 0
       end

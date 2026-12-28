@@ -1921,6 +1921,18 @@ describe "Dataset#limit" do
   it "should not convert literal strings to integers" do
     @dataset.limit(Sequel.lit('6'), Sequel.lit('a() - 1')).sql.must_equal 'SELECT * FROM test LIMIT 6 OFFSET a() - 1'
   end
+
+  it "should convert integral numeric limits to integers" do
+    @dataset.limit(6.0, 1.0).sql.must_equal 'SELECT * FROM test LIMIT 6 OFFSET 1'
+    @dataset.limit(1.0..3).sql.must_equal 'SELECT * FROM test LIMIT 3 OFFSET 1'
+  end
+
+  it "should raise an error if a non-integer numeric limit is used" do
+    proc{@dataset.limit(1.5)}.must_raise(Sequel::Error)
+    proc{@dataset.limit(0.5)}.must_raise(Sequel::Error)
+    proc{@dataset.limit(Float::INFINITY)}.must_raise(Sequel::Error)
+    proc{@dataset.limit(Float::NAN)}.must_raise(Sequel::Error)
+  end
     
   it "should not convert other objects" do
     @dataset.limit(6, Sequel.function(:a) - 1).sql.must_equal 'SELECT * FROM test LIMIT 6 OFFSET (a() - 1)'
@@ -1961,6 +1973,17 @@ describe "Dataset#offset" do
 
   it "should raise an error if a negative offset is used" do
     proc{@dataset.offset(-1)}.must_raise(Sequel::Error)
+  end
+
+  it "should convert integral numeric offsets to integers" do
+    @dataset.offset(10.0).sql.must_equal 'SELECT * FROM test OFFSET 10'
+  end
+
+  it "should raise an error if a non-integer numeric offset is used" do
+    proc{@dataset.offset(1.5)}.must_raise(Sequel::Error)
+    proc{@dataset.offset(-0.5)}.must_raise(Sequel::Error)
+    proc{@dataset.offset(Float::INFINITY)}.must_raise(Sequel::Error)
+    proc{@dataset.offset(Float::NAN)}.must_raise(Sequel::Error)
   end
 
   it "should be able to reset offset with nil values" do
