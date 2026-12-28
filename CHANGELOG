@@ -1,5 +1,7 @@
 === master
 
+* Quote stored procedure names when using Database#call_sproc in MySQL (jeremyevans)
+
 * Quote transaction IDs when using prepared transactions in H2 (jeremyevans)
 
 * Do not allow Sequel.extension to load extensions with / or \ (jeremyevans)
