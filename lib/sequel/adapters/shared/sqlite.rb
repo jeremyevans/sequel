@@ -373,12 +373,8 @@ module Sequel
 
       # Support creating STRICT AND/OR WITHOUT ROWID tables via :strict and :without_rowid options, and VIRTUAL tables with :using option.
       def create_table_sql(name, generator, options)
-        if options[:strict] && options[:without_rowid]
-          "#{super} STRICT, WITHOUT ROWID"
-        elsif options[:strict]
-          "#{super} STRICT"
-        elsif options[:without_rowid]
-          "#{super} WITHOUT ROWID"
+        if suffix = table_options_sql(options[:strict], options[:without_rowid])
+          "#{super}#{suffix}"
         elsif options[:using]
           "CREATE VIRTUAL TABLE#{' IF NOT EXISTS' if options[:if_not_exists]} #{create_table_table_name_sql(name, options)} USING #{options[:using]}"
         else
@@ -440,7 +436,14 @@ module Sequel
       # and renaming the new table to the existing table's name.
       def duplicate_table(table, opts=OPTS)
         remove_cached_schema(table)
+        if sqlite_version >= 33700 && (info = duplicate_table_info(table))
+          strict = info[:strict].to_i == 1
+          without_rowid = info[:wr].to_i == 1
+        end
+
         def_columns = defined_columns_for(table)
+        # The schema parser assumes INTEGER PRIMARY KEY uses AUTOINCREMENT.
+        def_columns.each{|c| c.delete(:auto_increment)} if without_rowid
         old_columns = def_columns.map{|c| c[:name]}
         opts[:old_columns_proc].call(old_columns) if opts[:old_columns_proc]
 
@@ -452,6 +455,11 @@ module Sequel
         pks = def_columns.select{|c| c[:primary_key]}.
           sort_by!{|c| c[:primary_key_position].to_i}.
           map!{|c| c[:name]}
+
+        # SQLite requires a primary key for WITHOUT ROWID tables.
+        if without_rowid && pks.empty? && !constraints.any?{|c| c[:type] == :primary_key}
+          without_rowid = false
+        end
 
         if pks.length > 1
           constraints << {:type=>:primary_key, :columns=>pks}
@@ -507,7 +515,7 @@ module Sequel
         bt = quote_identifier(backup_table_name(qt))
         a = [
            "ALTER TABLE #{qt} RENAME TO #{bt}",
-           "CREATE TABLE #{qt}(#{def_columns_str})",
+           "CREATE TABLE #{qt}(#{def_columns_str})#{table_options_sql(strict, without_rowid)}",
            "INSERT INTO #{qt}(#{dataset.send(:identifier_list, new_columns)}) SELECT #{dataset.send(:identifier_list, old_columns)} FROM #{bt}",
            "DROP TABLE #{bt}"
         ]
@@ -518,6 +526,12 @@ module Sequel
           end
         end
         a
+      end
+
+      # Match the schema lookup order of the unqualified table_info PRAGMA.
+      def duplicate_table_info(table)
+        rows = metadata_dataset.with_sql("PRAGMA table_list(?)", input_identifier_meth.call(table)).all
+        rows.find{|r| r[:schema] == 'temp'} || rows.find{|r| r[:schema] == 'main'} || rows.first
       end
 
       # Does the reverse of on_delete_clause, eg. converts strings like +'SET NULL'+
@@ -591,6 +605,17 @@ module Sequel
       # Don't support SQLite error codes for exceptions by default.
       def sqlite_error_code(exception)
         nil
+      end
+
+      # SQL suffix for SQLite table options.
+      def table_options_sql(strict, without_rowid)
+        if strict && without_rowid
+          " STRICT, WITHOUT ROWID"
+        elsif strict
+          " STRICT"
+        elsif without_rowid
+          " WITHOUT ROWID"
+        end
       end
 
       # Backbone of the tables and views support.

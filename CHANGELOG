@@ -1,5 +1,7 @@
 === master
 
+* Preserve STRICT and WITHOUT ROWID when emulating ALTER TABLE on SQLite 3.37 and later (jusbenny0)
+
 * Use the proleptic gregorian calendar when parsing Date/DateTime in string_date_time extension (basil-k-aji-dev) (#2414)
 
 * Handle gregorian dates near the end of year 0 correctly in the pg_extended_date_support extension (basil-k-aji-dev, jeremyevans) (#2413)
