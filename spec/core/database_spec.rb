@@ -312,8 +312,10 @@ describe "Sequel.extension" do
     proc{Sequel.extension :blah}.must_raise(LoadError)
   end
 
-  it "should not be loadable if they contain ../ or ..\\" do
+  it "should not be loadable if they contain / or \\" do
     proc{Sequel.extension 'foo/../bar'}.must_raise(Sequel::Error)
+    proc{Sequel.extension 'foo/bar'}.must_raise(Sequel::Error)
+    proc{Sequel.extension 'foo\\bar'}.must_raise(Sequel::Error)
   end
 end
 
