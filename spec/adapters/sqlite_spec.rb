@@ -128,7 +128,7 @@ describe "An SQLite database" do
     @db[:fk].insert(:a=>1, :b=>2)
     @db[:fk].insert(:a=>2, :b=>1)
     proc{@db[:fk].insert(:a=>1, :b=>2)}.must_raise Sequel::ConstraintViolation
-  end
+  end if DB.sqlite_version >= 30716
 
   it "should allow setting current_timestamp_utc to keep CURRENT_* in UTC" do
     begin
