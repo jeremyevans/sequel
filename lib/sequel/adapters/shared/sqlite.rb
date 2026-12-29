@@ -373,7 +373,7 @@ module Sequel
 
       # Support creating STRICT AND/OR WITHOUT ROWID tables via :strict and :without_rowid options, and VIRTUAL tables with :using option.
       def create_table_sql(name, generator, options)
-        if suffix = table_options_sql(options[:strict], options[:without_rowid])
+        if suffix = table_options_sql(strict: options[:strict], without_rowid: options[:without_rowid])
           "#{super}#{suffix}"
         elsif options[:using]
           "CREATE VIRTUAL TABLE#{' IF NOT EXISTS' if options[:if_not_exists]} #{create_table_table_name_sql(name, options)} USING #{options[:using]}"
@@ -436,14 +436,19 @@ module Sequel
       # and renaming the new table to the existing table's name.
       def duplicate_table(table, opts=OPTS)
         remove_cached_schema(table)
-        if sqlite_version >= 33700 && (info = duplicate_table_info(table))
-          strict = info[:strict].to_i == 1
-          without_rowid = info[:wr].to_i == 1
+        def_columns = defined_columns_for(table)
+
+        if sqlite_version >= 33700
+          rows = metadata_dataset.with_sql("PRAGMA table_list(?)", input_identifier_meth.call(table)).all
+          if info = (rows.find{|r| r[:schema] == 'temp'} || rows.find{|r| r[:schema] == 'main'} || rows.first)
+            strict = info[:strict].to_i == 1
+            if without_rowid = info[:wr].to_i == 1
+              # The schema parser assumes INTEGER PRIMARY KEY uses AUTOINCREMENT.
+              def_columns.each{|c| c.delete(:auto_increment)}
+            end
+          end
         end
 
-        def_columns = defined_columns_for(table)
-        # The schema parser assumes INTEGER PRIMARY KEY uses AUTOINCREMENT.
-        def_columns.each{|c| c.delete(:auto_increment)} if without_rowid
         old_columns = def_columns.map{|c| c[:name]}
         opts[:old_columns_proc].call(old_columns) if opts[:old_columns_proc]
 
@@ -515,7 +520,7 @@ module Sequel
         bt = quote_identifier(backup_table_name(qt))
         a = [
            "ALTER TABLE #{qt} RENAME TO #{bt}",
-           "CREATE TABLE #{qt}(#{def_columns_str})#{table_options_sql(strict, without_rowid)}",
+           "CREATE TABLE #{qt}(#{def_columns_str})#{table_options_sql(strict: strict, without_rowid: without_rowid)}",
            "INSERT INTO #{qt}(#{dataset.send(:identifier_list, new_columns)}) SELECT #{dataset.send(:identifier_list, old_columns)} FROM #{bt}",
            "DROP TABLE #{bt}"
         ]
@@ -526,12 +531,6 @@ module Sequel
           end
         end
         a
-      end
-
-      # Match the schema lookup order of the unqualified table_info PRAGMA.
-      def duplicate_table_info(table)
-        rows = metadata_dataset.with_sql("PRAGMA table_list(?)", input_identifier_meth.call(table)).all
-        rows.find{|r| r[:schema] == 'temp'} || rows.find{|r| r[:schema] == 'main'} || rows.first
       end
 
       # Does the reverse of on_delete_clause, eg. converts strings like +'SET NULL'+
@@ -608,7 +607,7 @@ module Sequel
       end
 
       # SQL suffix for SQLite table options.
-      def table_options_sql(strict, without_rowid)
+      def table_options_sql(strict: nil, without_rowid: nil)
         if strict && without_rowid
           " STRICT, WITHOUT ROWID"
         elsif strict
