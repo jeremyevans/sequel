@@ -2763,7 +2763,7 @@ describe "column_encryption plugin" do
     obj = @model.with_encrypted_value(:enc, 'Abc').first
     @model.with_encrypted_value(:enc, 'abc').must_be_empty
     obj.must_equal @obj
-    obj[:enc].start_with?('AQAA').must_equal true
+    obj[:enc].start_with?('AwAA').must_equal true
 
     obj.reencrypt
     obj = @model.with_encrypted_value(:enc, 'Abc').first
@@ -2771,7 +2771,7 @@ describe "column_encryption plugin" do
     obj.wont_equal @obj
     obj.id.must_equal @obj.id
     obj.enc.must_equal 'Abc'
-    obj[:enc].start_with?('AQAB').must_equal true
+    obj[:enc].start_with?('AwAB').must_equal true
   end
 
   it "should support case insensitive searching columns encrypted with previous keys" do
@@ -2788,7 +2788,7 @@ describe "column_encryption plugin" do
     obj = @model.with_encrypted_value(:enc, 'Abc').first
     @model.with_encrypted_value(:enc, 'abc').all.must_equal [obj]
     obj.must_equal @obj
-    obj[:enc].start_with?('AgAA').must_equal true
+    obj[:enc].start_with?('BAAA').must_equal true
 
     obj.reencrypt
     obj = @model.with_encrypted_value(:enc, 'Abc').first
@@ -2796,7 +2796,7 @@ describe "column_encryption plugin" do
     obj.wont_equal @obj
     obj.id.must_equal @obj.id
     obj.enc.must_equal 'Abc'
-    obj[:enc].start_with?('AgAB').must_equal true
+    obj[:enc].start_with?('BAAB').must_equal true
 
     @model.with_encrypted_value(:enc, 'Abd').must_be_empty
   end
@@ -2833,7 +2833,7 @@ describe "column_encryption plugin" do
     obj.wont_equal @obj
     obj.id.must_equal @obj.id
     obj.enc.must_equal 'Abc'
-    obj[:enc].start_with?('AgAC').must_equal true
+    obj[:enc].start_with?('BAAC').must_equal true
 
     @model.with_encrypted_value(:enc, 'Def').all.must_equal [obj2]
     @model.with_encrypted_value(:enc, 'Abd').must_be_empty
@@ -2856,7 +2856,7 @@ describe "column_encryption plugin" do
     obj.wont_equal @obj
     obj.id.must_equal @obj.id
     obj.enc.must_equal 'Abc'
-    obj[:enc].start_with?('AQAD').must_equal true
+    obj[:enc].start_with?('AwAD').must_equal true
 
     @model.with_encrypted_value(:enc, 'Def').all.must_equal [obj2]
     @model.with_encrypted_value(:enc, 'Abd').must_be_empty
@@ -3076,7 +3076,7 @@ describe "column_encryption plugin" do
     begin
       DB.alter_table(:ce_test) do
         c = Sequel[:enc]
-        add_constraint(:enc_format, c.like('AA__A%') | c.like('Ag__A%') | c.like('AQ__A%'))
+        add_constraint(:enc_format, c.like('AA__A%') | c.like('Aw__A%') | c.like('BA__A%'))
         add_constraint(:enc_length, Sequel.char_length(c) >= 88)
       end
 

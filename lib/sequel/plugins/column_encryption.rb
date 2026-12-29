@@ -148,6 +148,9 @@ module Sequel
     #
     # Note that there isn't a security reason to prefer either model-specific or
     # column-specific keys, as the actual cipher key used is unique per column value.
+    # The exception is if you have searchable values encrypted before Sequel switched to
+    # HMAC-SHA512 for search data (see Column Value Cryptography/Format below). Such values
+    # should be reencrypted.
     #
     # Note that changing the key_id, key string, or auth_data for an existing key will
     # break decryption of values encrypted with that key.  If you would like to change
@@ -236,7 +239,8 @@ module Sequel
     # if you also want to support key rotation.  However, absent key rotation, a
     # unique index on the first 48 characters of the encrypted column can enforce uniqueness,
     # as long as the column is searchable.  If the encrypted column is case-insensitive
-    # searchable, the uniqueness is case insensitive as well.
+    # searchable, the uniqueness is case insensitive as well.  Values in the legacy searchable
+    # formats must be reencrypted for uniqueness to be enforced between them and newer values.
     #
     # = Column Value Cryptography/Format
     #
@@ -245,11 +249,13 @@ module Sequel
     #
     # column_value :: urlsafe_base64(flags + NUL + key_id + NUL + search_data + key_data +
     #                 cipher_iv + cipher_auth_tag + encrypted_data)
-    # flags :: 1 byte, the type of record (0: not searchable, 1: searchable, 2: lowercase searchable)
+    # flags :: 1 byte, the type of record (0: not searchable, 1: legacy searchable,
+    #          2: legacy lowercase searchable, 3: searchable, 4: lowercase searchable)
     # NUL :: 1 byte, ASCII NUL
     # key_id :: 1 byte, the key id, supporting 256 concurrently active keys (0 - 255)
-    # search_data :: 0 bytes if flags is 0, 32 bytes if flags is 1 or 2.
-    #                Format is HMAC-SHA256(key, unencrypted_data).
+    # search_data :: 0 bytes if flags is 0, 32 bytes otherwise.
+    #                Format is the first 32 bytes of HMAC-SHA512(key, unencrypted_data) if
+    #                flags is 3 or 4, and HMAC-SHA256(key, unencrypted_data) if flags is 1 or 2.
     #                Ignored on decryption, only used for searching.
     # key_data :: 32 bytes random data used to construct cipher key
     # cipher_iv :: 12 bytes, AES-256-GCM cipher random initialization vector
@@ -272,6 +278,16 @@ module Sequel
     # more efficient than a full column value search for large values, and allows for case-insensitive
     # searching without a separate column, by having the search_data be based on the lowercase value
     # while the unencrypted data is original case.
+    #
+    # The legacy searchable formats (flags 1 and 2) are no longer used when encrypting, because
+    # they use the same HMAC construction for search_data as is used for the cipher key. This
+    # allows a user who can read the encrypted data, and can also store or search for arbitrary
+    # values in a searchable column, to determine the cipher key for other values encrypted with
+    # the same key. Existing values in the legacy formats can still be decrypted and searched, but
+    # should be reencrypted. They are included in +needing_reencryption+, so you can use the
+    # approach described in the Encryption Key Rotation section above, without adding a new key.
+    # As searches also look for values in the legacy formats, the SQL used for searches still
+    # contains the legacy search_data, and should not be exposed to such users (e.g. in logs).
     #
     # The reason for the padding is so that a database administrator cannot be sure exactly how
     # many bytes are in the column.  It is stored encrypted because otherwise the database
@@ -314,7 +330,8 @@ module Sequel
     #   DB.alter_table(:table_name) do
     #     c = Sequel[:encrypted_column_name]
     #     add_constraint(:encrypted_column_name_format,
-    #                    c.like('AA__A%') | c.like('Ag__A%') | c.like('AQ__A%'))
+    #                    c.like('AA__A%') | c.like('Aw__A%') | c.like('BA__A%') |
+    #                    c.like('AQ__A%') | c.like('Ag__A%')) # legacy searchable formats
     #     add_constraint(:encrypted_column_name_length, Sequel.char_length(c) >= 88)
     #   end
     #
@@ -347,8 +364,16 @@ module Sequel
       class Cryptor # :nodoc:
         # Flags
         NOT_SEARCHABLE = 0
+
+        # Legacy search formats, using HMAC-SHA256 for the search data. As cipher keys are also
+        # derived using HMAC-SHA256 with the same key, these are only supported for decrypting and
+        # searching existing values, and are not used when encrypting.
         SEARCHABLE = 1
         LOWERCASE_SEARCHABLE = 2
+
+        # Current search formats, using HMAC-SHA512 (truncated to 32 bytes) for the search data.
+        SEARCHABLE_SHA512 = 3
+        LOWERCASE_SEARCHABLE_SHA512 = 4
 
         # This is the default padding, but up to 2x the padding can be used for a record.
         DEFAULT_PADDING = 8
@@ -397,7 +422,7 @@ module Sequel
             end
 
             data.slice!(0, 4)
-          when SEARCHABLE, LOWERCASE_SEARCHABLE
+          when SEARCHABLE, LOWERCASE_SEARCHABLE, SEARCHABLE_SHA512, LOWERCASE_SEARCHABLE_SHA512
             if data.bytesize < 97
               raise Error, "Decoded encrypted column smaller than minimum size"
             end
@@ -436,12 +461,12 @@ module Sequel
 
         # Encrypt in searchable format with the first configured encryption key.
         def searchable_encrypt(data)
-          _encrypt(data, _search_prefix(data, SEARCHABLE, @key_id, @key))
+          _encrypt(data, _search_prefix(data, SEARCHABLE_SHA512, @key_id, @key))
         end
 
         # Encrypt in case insensitive searchable format with the first configured encryption key.
         def case_insensitive_searchable_encrypt(data)
-          _encrypt(data, _search_prefix(data.downcase, LOWERCASE_SEARCHABLE, @key_id, @key))
+          _encrypt(data, _search_prefix(data.downcase, LOWERCASE_SEARCHABLE_SHA512, @key_id, @key))
         end
 
         # The prefix string of columns for the given search type and the first configured encryption key.
@@ -451,15 +476,19 @@ module Sequel
         end
 
         # The prefix values to search for the given data (an array of strings), assuming the column uses
-        # the searchable format.
+        # the searchable format.  Includes prefixes for both the current format and the
+        # legacy format, so values encrypted before this format change remain searchable until they
+        # are reencrypted.
         def search_prefixes(data)
-          _search_prefixes(data, SEARCHABLE)
+          _search_prefixes(data, SEARCHABLE_SHA512) + _search_prefixes(data, SEARCHABLE)
         end
 
         # The prefix values to search for the given data (an array of strings), assuming the column uses
-        # the case insensitive searchable format.
+        # the case insensitive searchable format.  Includes prefixes for both the current
+        # format and the legacy format.
         def lowercase_search_prefixes(data)
-          _search_prefixes(data.downcase, LOWERCASE_SEARCHABLE)
+          data = data.downcase
+          _search_prefixes(data, LOWERCASE_SEARCHABLE_SHA512) + _search_prefixes(data, LOWERCASE_SEARCHABLE)
         end
 
         # The prefix values to search for the given data (an array of strings), assuming the column uses
@@ -501,9 +530,21 @@ module Sequel
           end
         end
 
-        # The prefix to use for searchable data, including the HMAC-SHA256(key, data).
+        # The prefix to use for searchable data, including the search data.
         def _search_prefix(data, search_type, key_id, key)
-          "#{search_type.chr}\0#{key_id.chr}\0#{OpenSSL::HMAC.digest(OpenSSL::Digest::SHA256.new, key, data)}"
+          "#{search_type.chr}\0#{key_id.chr}\0#{_search_data(data, search_type, key)}"
+        end
+
+        # The 32 byte HMAC of the data used for searching. The current formats must not use
+        # HMAC-SHA256, because that is used to derive cipher keys, and the search data for a
+        # value matching the key_data of another value would be that other value's cipher key.
+        def _search_data(data, search_type, key)
+          case search_type
+          when SEARCHABLE, LOWERCASE_SEARCHABLE
+            OpenSSL::HMAC.digest(OpenSSL::Digest::SHA256.new, key, data)
+          else
+            OpenSSL::HMAC.digest(OpenSSL::Digest::SHA512.new, key, data)[0, 32]
+          end
         end
 
         # Encrypt the data using AES-256-GCM, with the given prefix.
@@ -641,9 +682,9 @@ module Sequel
           when nil, false
             [:encrypt, nil, Cryptor::NOT_SEARCHABLE] 
           when true
-            [:searchable_encrypt, :search_prefixes, Cryptor::SEARCHABLE] 
+            [:searchable_encrypt, :search_prefixes, Cryptor::SEARCHABLE_SHA512]
           when :case_insensitive
-            [:case_insensitive_searchable_encrypt, :lowercase_search_prefixes, Cryptor::LOWERCASE_SEARCHABLE] 
+            [:case_insensitive_searchable_encrypt, :lowercase_search_prefixes, Cryptor::LOWERCASE_SEARCHABLE_SHA512]
           else
             raise Error, "invalid :searchable option for encrypted column: #{searchable.inspect}"
           end

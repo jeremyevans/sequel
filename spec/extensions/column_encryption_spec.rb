@@ -51,6 +51,46 @@ describe "column_encryption plugin" do
     have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), @obj).must_equal false
   end
 
+  [[true, 'AwAA', 'AQAAAMbLIkVa0ERAo8Yyfq2hJA7vhUvI1IN_ZF0RgrAjySo0oGAfOsrwthutStOH4pgQXIW8TwPMREH-UCtSxjinv1TL5XXWgH8KVslvMZJikVc9Au4GMSqgC-NZv7_ucekP4_VdSY-z'],
+   [:case_insensitive, 'BAAA', 'AgAAABIBT8GdTXj0wxbyWlNJeke7aCJSd_-LVfhwybJqFwPqQEAGjrYlIRoI4QxiZOqoKNdGvLPMU7t2mcuJS0foGeOV1KPTkKYMvsOsIkU2crkr5270LGIeSmTATTWtFAM6tBwHTast']
+  ].each do |searchable, prefix, legacy_value|
+    it "should support decrypting, searching, and reencrypting legacy searchable values when using searchable: #{searchable.inspect}" do
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable
+      end
+      @db.fetch = {:id=>1, :not_enc=>'123', :enc=>legacy_value}
+      obj = @model.first
+      obj.enc.must_equal 'Abc'
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), obj).must_equal false
+
+      obj.reencrypt.must_be_same_as obj
+      obj[:enc].start_with?(prefix).must_equal true
+      obj.enc.must_equal 'Abc'
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), obj).must_equal false
+      obj.reencrypt.must_be_nil
+    end
+  end
+
+  [true, :case_insensitive].each do |searchable|
+    it "should not use the cipher key of another value as search data when using searchable: #{searchable.inspect}" do
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable
+      end
+
+      # Not affected by downcasing, so it is valid for both types of searching
+      key_data = "\x01".b * 32
+      cipher_key = OpenSSL::HMAC.digest(OpenSSL::Digest::SHA256.new, "0"*32, key_data)
+
+      obj = @model.new(:enc=>key_data)
+      obj.valid?
+      data = obj[:enc].tr("-_", "+/").unpack("m0")[0]
+      data[4, 32].wont_equal cipher_key
+      data.include?(cipher_key).must_equal false
+    end
+  end
+
   it "should support searching columns encrypted with previous keys" do
     @model.plugin :column_encryption do |enc|
       enc.column :enc, :searchable=>true
@@ -64,13 +104,13 @@ describe "column_encryption plugin" do
     end
     have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), @obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'abc'), @obj).must_equal false
-    @obj[:enc].start_with?('AQAA').must_equal true
+    @obj[:enc].start_with?('AwAA').must_equal true
 
     @obj.reencrypt
     have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), @obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'abc'), @obj).must_equal false
     @obj.enc.must_equal 'Abc'
-    @obj[:enc].start_with?('AQAB').must_equal true
+    @obj[:enc].start_with?('AwAB').must_equal true
   end
 
   it "should support case insensitive searching columns encrypted with previous keys" do
@@ -86,13 +126,13 @@ describe "column_encryption plugin" do
     end
     have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), @obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'abc'), @obj).must_equal true
-    @obj[:enc].start_with?('AgAA').must_equal true
+    @obj[:enc].start_with?('BAAA').must_equal true
 
     @obj.reencrypt
     have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), @obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'abc'), @obj).must_equal true
     @obj.enc.must_equal 'Abc'
-    @obj[:enc].start_with?('AgAB').must_equal true
+    @obj[:enc].start_with?('BAAB').must_equal true
 
     have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), @obj).must_equal false
   end
@@ -130,14 +170,14 @@ describe "column_encryption plugin" do
     @obj.reencrypt
     have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), @obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'abc'), @obj).must_equal true
-    @obj[:enc].start_with?('AgAC').must_equal true
+    @obj[:enc].start_with?('BAAC').must_equal true
 
     have_matching_search(@model.with_encrypted_value(:enc, 'Def'), obj2).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'def'), obj2).must_equal false
     obj2.reencrypt
     have_matching_search(@model.with_encrypted_value(:enc, 'Def'), obj2).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'def'), obj2).must_equal true
-    obj2[:enc].start_with?('AgAC').must_equal true
+    obj2[:enc].start_with?('BAAC').must_equal true
 
     @model.plugin :column_encryption do |enc|
       enc.key 3, "3"*32
@@ -154,7 +194,7 @@ describe "column_encryption plugin" do
     @obj.reencrypt
     have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), @obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'abc'), @obj).must_equal false
-    @obj[:enc].start_with?('AQAD').must_equal true
+    @obj[:enc].start_with?('AwAD').must_equal true
 
     have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), @obj).must_equal false
   end
@@ -396,7 +436,7 @@ describe "column_encryption plugin" do
     @obj[:enc] = enc.dup.tap{|x| x[0] = '%'}
     proc{@obj.enc}.must_raise Sequel::Error # invalid base-64
 
-    @obj[:enc] = enc.dup.tap{|x| x[0,4] = "BAAA"} # "\4\0\0" base64
+    @obj[:enc] = enc.dup.tap{|x| x[0,4] = "BQAA"} # "\5\0\0" base64
     proc{@obj.enc}.must_raise Sequel::Error # invalid flags
 
     @obj[:enc] = enc.dup.tap{|x| x[0,4] = "AAEA"} # "\0\1\0" base64
@@ -502,7 +542,7 @@ describe "column_encryption plugin" do
     obj.valid?
     @db.fetch = obj.values
     @model[obj.id].enc['a'].must_equal 1
-    obj[:enc].start_with?('AQAA').must_equal true
+    obj[:enc].start_with?('AwAA').must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>1), obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>2), obj).must_equal false
 
@@ -514,7 +554,7 @@ describe "column_encryption plugin" do
     end
 
     @model[obj.id].enc['a'].must_equal 1
-    obj[:enc].start_with?('AQAA').must_equal true
+    obj[:enc].start_with?('AwAA').must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>1), obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>2), obj).must_equal false
 
@@ -525,7 +565,7 @@ describe "column_encryption plugin" do
     end
     obj.reencrypt
     @model[obj.id].enc['a'].must_equal 1
-    obj[:enc].start_with?('AQAB').must_equal true
+    obj[:enc].start_with?('AwAB').must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>1), obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>2), obj).must_equal false
   end
@@ -541,7 +581,7 @@ describe "column_encryption plugin" do
     obj.valid?
     @db.fetch = obj.values
     @model[obj.id].enc['a'].must_equal 1
-    obj[:enc].start_with?('AQAA').must_equal true
+    obj[:enc].start_with?('AwAA').must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>1), obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>2), obj).must_equal false
 
@@ -553,7 +593,7 @@ describe "column_encryption plugin" do
     end
 
     @model[obj.id].enc['a'].must_equal 1
-    obj[:enc].start_with?('AQAA').must_equal true
+    obj[:enc].start_with?('AwAA').must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>1), obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>2), obj).must_equal false
 
@@ -564,7 +604,7 @@ describe "column_encryption plugin" do
     end
     obj.reencrypt
     @model[obj.id].enc['a'].must_equal 1
-    obj[:enc].start_with?('AQAB').must_equal true
+    obj[:enc].start_with?('AwAB').must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>1), obj).must_equal true
     have_matching_search(@model.with_encrypted_value(:enc, 'a'=>2), obj).must_equal false
   end
