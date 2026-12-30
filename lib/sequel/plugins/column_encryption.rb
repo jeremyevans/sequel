@@ -646,7 +646,7 @@ module Sequel
           data_size = data.bytesize
 
           padding_size = if padding
-            (padding * rand(1)) + padding - (data.bytesize % padding)
+            (padding * rand(2)) + padding - (data.bytesize % padding)
           else
             0
           end

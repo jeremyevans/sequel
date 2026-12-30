@@ -2901,13 +2901,13 @@ describe "column_encryption plugin" do
 
   it "should support a configurable amount of padding" do
     @model.plugin :column_encryption do |enc|
-      enc.key 1, "0"*32, :padding=>110
+      enc.key 1, "0"*32, :padding=>55
       enc.key 0, "0"*32
       enc.column :enc
     end
     encrypt_len = @obj[:enc].bytesize
     @obj.reencrypt
-    @obj[:enc].bytesize.must_be(:>, encrypt_len + 100)
+    @obj[:enc].bytesize.must_be(:>, encrypt_len + 45)
   end
 
   it "should support not using padding" do
