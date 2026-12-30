@@ -1024,12 +1024,11 @@ module Sequel
       #   # SELECT pg_advisory_unlock(1357) LIMIT 1
       #
       # Options:
+      # :server :: Run all queries on the given server (default: +:default+)
       # :wait :: Do not raise an error, instead, wait until the advisory lock can be acquired.
       def with_advisory_lock(lock_id, opts=OPTS)
-        ds = dataset
-        if server = opts[:server]
-          ds = ds.server(server)
-        end
+        server = opts.fetch(:server, :default)
+        ds = dataset.server(server)
       
         synchronize(server) do |c|
           begin

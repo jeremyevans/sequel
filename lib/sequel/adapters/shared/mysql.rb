@@ -207,13 +207,12 @@ module Sequel
       #   # SELECT RELEASE_LOCK('1357') LIMIT 1
       #
       # Options:
+      # :server :: Run all queries on the given server (default: +:default+)
       # :wait :: Do not raise an error, instead, wait until the advisory lock can be acquired.
       def with_advisory_lock(lock_id, opts=OPTS)
         lock_id = lock_id.to_s
-        ds = dataset
-        if server = opts[:server]
-          ds = ds.server(server)
-        end
+        server = opts.fetch(:server, :default)
+        ds = dataset.server(server)
 
         # MariaDB doesn't support negative values for infinite wait.  A wait of 34 years
         # should be reasonably similar to infinity for this case.
