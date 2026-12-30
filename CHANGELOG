@@ -1,5 +1,9 @@
 === master
 
+* Fix handling of integer and string offset values when typecasting array/hash to Time (jeremyevans)
+
+* [SECURITY] Fix potential denial of service when typecasting array/hash to Time (7a6163, jeremyevans) (GHSA-qc2m-xqf2-rm7v)
+
 * Make Database#with_advisory_lock use :default server by default if there is a :read_only server configured (jeremyevans)
 
 * Preserve STRICT and WITHOUT ROWID when emulating ALTER TABLE on SQLite 3.37 and later (jusbenny0) (#2418)
@@ -40,7 +44,7 @@
 
 * Treat input with too large exponent as invalid when typecasting to decimal (jeremyevans)
 
-* [SECURITY] Refuse to literalize numeric literals with too large exponents on databases not supporting exponent numeric literals (jeremyevans)
+* [SECURITY] Refuse to literalize numeric literals with too large exponents on databases not supporting exponent numeric literals (jeremyevans) (GHSA-5943-vhvr-v4cv)
 
 * Use exponent numeric literals for BigDecimal values on PostgreSQL and Oracle (jeremyevans)
 

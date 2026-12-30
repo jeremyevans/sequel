@@ -184,7 +184,17 @@ module Sequel
           end
         elsif off
           s += Rational(ns, 1000000000) if ns
-          Time.new(y, mo, d, h, mi, s, (off*86400).to_i)
+
+          case off
+          when Integer, String
+            # nothing
+          when Numeric
+            off = (off * 86400).to_i
+          else
+            raise InvalidValue, "invalid offset type given in array: #{off.class.inspect}"
+          end
+
+          Time.new(y, mo, d, h, mi, s, off)
         else
           case input_timezone
           when nil, :local
