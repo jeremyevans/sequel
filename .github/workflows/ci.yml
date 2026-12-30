@@ -58,6 +58,7 @@ jobs:
           - { os: ubuntu-22.04, ruby: jruby-9.2 }
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.ruby }}
+    timeout-minutes: 30
     env:
       BUNDLE_GEMFILE: .ci.gemfile
     steps:
