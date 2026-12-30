@@ -25,7 +25,7 @@ Without a filename argument, the sqlite adapter will setup a new sqlite database
 == Using raw SQL
 
   DB.run "CREATE TABLE users (name VARCHAR(255) NOT NULL, age INT(3) NOT NULL)"
-  dataset = DB["SELECT age FROM users WHERE name = ?", name]
+  dataset = DB["SELECT age FROM users WHERE name = ?", name.to_s]
   dataset.map(:age)
   DB.fetch("SELECT name FROM users") do |row|
     p row[:name]

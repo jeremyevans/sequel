@@ -470,6 +470,12 @@ objects:
   '? = ?'.lit(:a, 1) # core_extensions extension
   ':b = :v'.lit(b: :a, v: 1) # core_extensions extension
 
+Note that if you use <tt>?</tt> placeholders, and pass in a single additional argument, ensure that the argument is not a hash. For example, if you use:
+
+  Sequel.lit("name LIKE ?", value)
+
+You should ensure that +value+ is not a hash, because that would switch to using named placeholder substitution.
+
 === Sequel::SQL::OrderedExpression
 
 Sequel::SQL::OrderedExpression objects represent ascending or descending sorts,

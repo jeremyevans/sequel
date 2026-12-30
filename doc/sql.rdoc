@@ -45,6 +45,12 @@ However, note that <tt>Database#[]</tt> cannot take a block directly, you have t
 
   DB["SELECT * FROM albums"].all # [{:id=>1, :name=>'RF', ...}, ...]
 
+Note that if you use <tt>?</tt> placeholders, and pass in a single additional argument, ensure that the argument is not a hash. For example, if you use:
+
+  DB.fetch("SELECT * FROM albums WHERE name LIKE ?", value)
+
+You should ensure that +value+ is not a hash, because that would switch to using named placeholder substitution.
+
 === INSERT, UPDATE, DELETE
 
 INSERT, UPDATE, and DELETE all work the same way.  You first create the dataset with the SQL you want to execute using <tt>Database#[]</tt>:
