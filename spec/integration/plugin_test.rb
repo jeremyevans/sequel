@@ -2730,7 +2730,7 @@ describe "column_encryption plugin" do
 
   it "should support searching encrypted columns" do
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>true
+      enc.column :enc, :searchable=>true, :search_legacy=>false
     end
     @model.with_encrypted_value(:enc, 'Abc').must_be_empty
     @obj.reencrypt
@@ -2740,7 +2740,7 @@ describe "column_encryption plugin" do
 
   it "should support case insensitive searching encrypted columns" do
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>:case_insensitive
+      enc.column :enc, :searchable=>:case_insensitive, :search_legacy=>false
     end
     @model.with_encrypted_value(:enc, 'Abc').must_be_empty
     @obj.reencrypt
@@ -2751,11 +2751,11 @@ describe "column_encryption plugin" do
 
   it "should support searching columns encrypted with previous keys" do
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>true
+      enc.column :enc, :searchable=>true, :search_legacy=>false
     end
     @obj.reencrypt
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>true do |cenc|
+      enc.column :enc, :searchable=>true, :search_legacy=>false do |cenc|
         cenc.key 1, "1"*32
         cenc.key 0, "0"*32
       end
@@ -2776,11 +2776,11 @@ describe "column_encryption plugin" do
 
   it "should support case insensitive searching columns encrypted with previous keys" do
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>:case_insensitive
+      enc.column :enc, :searchable=>:case_insensitive, :search_legacy=>false
     end
     @obj.reencrypt
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>:case_insensitive do |cenc|
+      enc.column :enc, :searchable=>:case_insensitive, :search_legacy=>false do |cenc|
         cenc.key 1, "1"*32
         cenc.key 0, "0"*32
       end
@@ -2803,7 +2803,7 @@ describe "column_encryption plugin" do
 
   it "should support searching columns encrypted with previous keys and different case sensitivity setting" do
     @model.plugin :column_encryption do |enc|
-      enc.column :enc, :searchable=>true
+      enc.column :enc, :searchable=>true, :search_legacy=>false
     end
     @obj.reencrypt
     obj2 = @model.create(:not_enc=>'234', :enc=>'Def')
@@ -2812,7 +2812,7 @@ describe "column_encryption plugin" do
       enc.key 1, "1"*32
       enc.key 0, "0"*32
 
-      enc.column :enc, :searchable=>:case_insensitive
+      enc.column :enc, :searchable=>:case_insensitive, :search_legacy=>false
     end
     @model.with_encrypted_value(:enc, 'Abc').must_be_empty
     @model.with_encrypted_value(:enc, 'Def').must_be_empty
@@ -2822,7 +2822,7 @@ describe "column_encryption plugin" do
       enc.key 1, "1"*32
       enc.key 0, "0"*32
 
-      enc.column :enc, :searchable=>:case_insensitive, :search_both=>true
+      enc.column :enc, :searchable=>:case_insensitive, :search_both=>true, :search_legacy=>false
     end
     @model.with_encrypted_value(:enc, 'abc').must_be_empty
 
@@ -2844,7 +2844,7 @@ describe "column_encryption plugin" do
       enc.key 1, "1"*32
       enc.key 0, "0"*32
 
-      enc.column :enc, :searchable=>true, :search_both=>true
+      enc.column :enc, :searchable=>true, :search_both=>true, :search_legacy=>false
     end
 
     obj = @model.with_encrypted_value(:enc, 'Abc').first

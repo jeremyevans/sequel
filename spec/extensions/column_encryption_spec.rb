@@ -56,20 +56,60 @@ describe "column_encryption plugin" do
   ].each do |searchable, prefix, legacy_value|
     it "should support decrypting, searching, and reencrypting legacy searchable values when using searchable: #{searchable.inspect}" do
       @model.plugin :column_encryption do |enc|
-        enc.column :enc, :searchable=>searchable
+        enc.column :enc, :searchable=>searchable, search_legacy: false
       end
       @db.fetch = {:id=>1, :not_enc=>'123', :enc=>legacy_value}
       obj = @model.first
       obj.enc.must_equal 'Abc'
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal false
+
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable, search_legacy: false, search_both: true
+      end
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal false
+      if searchable == :case_insensitive
+        have_matching_search(@model.with_encrypted_value(:enc, 'abc'), obj).must_equal false
+      end
+
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable, search_legacy: true, search_both: true
+      end
       have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+      if searchable == :case_insensitive
+        have_matching_search(@model.with_encrypted_value(:enc, 'abc'), obj).must_equal true
+      end
+
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable, search_legacy: true
+      end
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+      if searchable == :case_insensitive
+        have_matching_search(@model.with_encrypted_value(:enc, 'abc'), obj).must_equal true
+      end
       have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), obj).must_equal false
 
       obj.reencrypt.must_be_same_as obj
       obj[:enc].start_with?(prefix).must_equal true
       obj.enc.must_equal 'Abc'
       have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+      if searchable == :case_insensitive
+        have_matching_search(@model.with_encrypted_value(:enc, 'abc'), obj).must_equal true
+      end
       have_matching_search(@model.with_encrypted_value(:enc, 'Abd'), obj).must_equal false
       obj.reencrypt.must_be_nil
+
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable, search_legacy: false
+      end
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+
+      @model.plugin :column_encryption do |enc|
+        enc.column :enc, :searchable=>searchable, search_legacy: false, search_both: true
+      end
+      have_matching_search(@model.with_encrypted_value(:enc, 'Abc'), obj).must_equal true
+      if searchable == :case_insensitive
+        have_matching_search(@model.with_encrypted_value(:enc, 'abc'), obj).must_equal true
+      end
     end
   end
 

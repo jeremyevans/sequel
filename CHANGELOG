@@ -1,6 +1,6 @@
 === master
 
-* [SECURITY] In column_encryption plugin, prevent attacker with online database access and ability to insert new rows using encryption key from decrypting encrypted values (7a6163) (GHSA-pxrc-gqf7-7wg5)
+* [SECURITY] In column_encryption plugin, prevent attacker with online database access and ability to insert new rows using encryption key from decrypting encrypted values (7a6163, jeremyevans) (GHSA-pxrc-gqf7-7wg5)
 
 * [SECURITY] Separate negative numbers from a preceding minus sign when literalizing (ZackaryLoevseth) (GHSA-q745-9x5r-c442)
 

@@ -64,8 +64,8 @@ module Sequel
     #
     #   ConfidentialModel.plugin :column_encryption do |enc|
     #     enc.column :encrypted_column_name
-    #     enc.column :searchable_column_name, searchable: true
-    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive
+    #     enc.column :searchable_column_name, searchable: true, search_legacy: false
+    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive, search_legacy: false
     #   end
     #
     # With this, all three specified columns (+encrypted_column_name+, +searchable_column_name+,
@@ -90,8 +90,8 @@ module Sequel
     #     enc.key 0, ENV["SEQUEL_MODEL_SPECIFIC_ENCRYPTION_KEY"]
     #
     #     enc.column :encrypted_column_name
-    #     enc.column :searchable_column_name, searchable: true
-    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive
+    #     enc.column :searchable_column_name, searchable: true, search_legacy: false
+    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive, search_legacy: false
     #   end
     #
     # When the +key+ method is called inside the plugin block, previous keys are ignored,
@@ -127,6 +127,14 @@ module Sequel
     #                 using this option can cause the search to return values that are
     #                 not an exact match.  You should manually filter those objects
     #                 after decrypting if you want to ensure an exact match.
+    # :search_legacy :: For security reasons, this should be set to +false+ to not search
+    #                   the legacy format, as soon as all objects using the legacy format
+    #                   are reencrypted. By default, both the legacy format as well as the
+    #                   more secure current format will be searched for. The search for the
+    #                   legacy format can allow an attacker to decrypt columns if they have
+    #                   access to the database, the ability to insert a record using the
+    #                   current encryption key, and the ability to read database query logs.
+    #                   This will default to +false+ in Sequel 6.
     # :format :: The format of the column, if you want to perform serialization before
     #            encryption and deserialization after decryption.  Can be either a
     #            symbol registered with the serialization plugin or an array of two
@@ -139,8 +147,8 @@ module Sequel
     #       cenc.key 0, ENV["SEQUEL_COLUMN_SPECIFIC_ENCRYPTION_KEY"]
     #     end
     #
-    #     enc.column :searchable_column_name, searchable: true
-    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive
+    #     enc.column :searchable_column_name, searchable: true, search_legacy: false
+    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive, search_legacy: false
     #   end
     #
     # In this case, the <tt>ENV["SEQUEL_COLUMN_SPECIFIC_ENCRYPTION_KEY"]</tt> key will
@@ -217,8 +225,8 @@ module Sequel
     #     enc.key 0, ENV["SEQUEL_MODEL_SPECIFIC_ENCRYPTION_KEY"]
     #
     #     enc.column :encrypted_column_name
-    #     enc.column :searchable_column_name, searchable: true
-    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive
+    #     enc.column :searchable_column_name, searchable: true, search_legacy: false
+    #     enc.column :ci_searchable_column_name, searchable: :case_insensitive, search_legacy: false
     #     enc.column :encrypted_json_column_name, format: :json
     #   end
     #
@@ -283,11 +291,8 @@ module Sequel
     # they use the same HMAC construction for search_data as is used for the cipher key. This
     # allows a user who can read the encrypted data, and can also store or search for arbitrary
     # values in a searchable column, to determine the cipher key for other values encrypted with
-    # the same key. Existing values in the legacy formats can still be decrypted and searched, but
-    # should be reencrypted. They are included in +needing_reencryption+, so you can use the
-    # approach described in the Encryption Key Rotation section above, without adding a new key.
-    # As searches also look for values in the legacy formats, the SQL used for searches still
-    # contains the legacy search_data, and should not be exposed to such users (e.g. in logs).
+    # the same key. See the Upgrading from Sequel < 5.112.0 If Using Any Searchable Columns
+    # section below for instructions on reencrypting values.
     #
     # The reason for the padding is so that a database administrator cannot be sure exactly how
     # many bytes are in the column.  It is stored encrypted because otherwise the database
@@ -330,8 +335,7 @@ module Sequel
     #   DB.alter_table(:table_name) do
     #     c = Sequel[:encrypted_column_name]
     #     add_constraint(:encrypted_column_name_format,
-    #                    c.like('AA__A%') | c.like('Aw__A%') | c.like('BA__A%') |
-    #                    c.like('AQ__A%') | c.like('Ag__A%')) # legacy searchable formats
+    #                    c.like('AA__A%') | c.like('Aw__A%') | c.like('BA__A%'))
     #     add_constraint(:encrypted_column_name_length, Sequel.char_length(c) >= 88)
     #   end
     #
@@ -354,6 +358,72 @@ module Sequel
     #
     # The column_encryption plugin is only supported on Ruby 2.3+ and when the Ruby openssl standard
     # library supports the AES-256-GCM cipher.
+    #
+    # = Upgrading from Sequel < 5.112.0 If Using Any Searchable Columns
+    #
+    # If you are not using any searchable columns in your application, then no steps are
+    # needed for the upgrade. If you decide to add searchable columns before Sequel 6, then
+    # you should set <tt>search_legacy: false</tt> for all searchable columns.
+    #
+    # == Update CHECK Constraints
+    #
+    # The previously recommended CHECK constraint will fail with the new format used by
+    # Sequel 5.112.0+.  If you had a CHECK constraint created using the legacy formats,
+    # before upgrading to Sequel 5.112.0+, you should modify the constraint:
+    #
+    #   DB.alter_table(:table_name) do
+    #     c = Sequel[:encrypted_column_name]
+    #     add_constraint(:temp_encrypted_column_name_format,
+    #                    c.like('AA__A%') | c.like('Aw__A%') | c.like('BA__A%') |
+    #                    c.like('AQ__A%') | c.like('Ag__A%'))
+    #     drop_constraint(:encrypted_column_name_format)
+    #   end
+    #
+    # After reencrypting all values, then switch to the recommended CHECK constraint:
+    #
+    #   DB.alter_table(:table_name) do
+    #     c = Sequel[:encrypted_column_name]
+    #     add_constraint(:encrypted_column_name_format,
+    #                    c.like('AA__A%') | c.like('Aw__A%') | c.like('BA__A%'))
+    #     drop_constraint(:temp_encrypted_column_name_format)
+    #   end
+    #
+    # == Set <tt>search_legacy: false</tt>
+    #
+    # Setting <tt>search_legacy: false</tt> for all searchable columns should be done
+    # to improve security. Whether it should be done before or after reencrypting depends
+    # on your threat model. If you believe an attacker currently has the ability to read
+    # a searchable column value and access to the database query logs to read search queries,
+    # you should set this before rotating keys. Otherwise, it can be set after reencrypting.
+    # Note that if it is set before rotating keys, searching the columns will not work
+    # correctly until they are reencrypted. If you must have searching working both before
+    # and after reencryption, and you have an attacker with the database access described
+    # above, reencrypt using the existing key(s), then set <tt>search_legacy: false</tt> on
+    # all searchable columns, then rotate the key(s).
+    #
+    # == Reencrypt
+    #
+    # === All Encrypted Columns if Previously Exposed
+    #
+    # If you believe that an attacker may have had previous or current access to the database
+    # to read encrypted column values, and could also either store a value they chose in a
+    # searchable column, or search for a value they chose and read the search query (such as in
+    # the database query logs), rotate the related key(s) using the instructions in the
+    # Encryption Key Rotation section, and remove the old key(s) after reencryption.
+    #
+    # === Otherwise, All Searchable Encrypted Columns
+    #
+    # All searchable data columns should be reencrypted after the upgrade, using the
+    # instructions in the Encryption Key Rotation section (but without rotating the keys).
+    # This will ensure the searchable values do not overlap with the cipher keys, even
+    # if the attacker can choose the value to encrypt.
+    #
+    # == Compatibility
+    #
+    # Older versions of Sequel will not read the new searchable format used by
+    # Sequel 5.112.0+, which makes rollback difficult. If you are using a rolling
+    # deployment model, where Sequel < 5.112.0 may attempt to read the
+    # value written by Sequel 5.112.0+, that may also cause problems.
     module ColumnEncryption
       # Cryptor handles the encryption and decryption of rows for a key set.
       # It also provides methods that return search prefixes, which datasets
@@ -476,26 +546,41 @@ module Sequel
         end
 
         # The prefix values to search for the given data (an array of strings), assuming the column uses
-        # the searchable format.  Includes prefixes for both the current format and the
-        # legacy format, so values encrypted before this format change remain searchable until they
-        # are reencrypted.
+        # the searchable format. Only searches the current format.
         def search_prefixes(data)
-          _search_prefixes(data, SEARCHABLE_SHA512) + _search_prefixes(data, SEARCHABLE)
+          _search_prefixes(data, SEARCHABLE_SHA512)
         end
 
         # The prefix values to search for the given data (an array of strings), assuming the column uses
-        # the case insensitive searchable format.  Includes prefixes for both the current
-        # format and the legacy format.
+        # the case insensitive searchable format. Only searches the current format.
         def lowercase_search_prefixes(data)
-          data = data.downcase
-          _search_prefixes(data, LOWERCASE_SEARCHABLE_SHA512) + _search_prefixes(data, LOWERCASE_SEARCHABLE)
+          _search_prefixes(data.downcase, LOWERCASE_SEARCHABLE_SHA512)
         end
 
         # The prefix values to search for the given data (an array of strings), assuming the column uses
         # either the searchable or the case insensitive searchable format.  Should be used only when
         # transitioning between formats (used by the :search_both option when encrypting columns).
         def regular_and_lowercase_search_prefixes(data)
-          search_prefixes(data) + lowercase_search_prefixes(data)
+          search_prefixes(data).
+            concat(lowercase_search_prefixes(data))
+        end
+
+        # Same as search_prefixes, but also search the legacy format.
+        def legacy_search_prefixes(data)
+          search_prefixes(data).concat(_search_prefixes(data, SEARCHABLE))
+        end
+
+        # Same as lowercase_search_prefixes, but also search the legacy format.
+        def legacy_lowercase_search_prefixes(data)
+          data = data.downcase
+          _search_prefixes(data, LOWERCASE_SEARCHABLE_SHA512).
+            concat(_search_prefixes(data, LOWERCASE_SEARCHABLE))
+        end
+
+        # Same as regular_and_lowercase_search_prefixes, but also search the legacy format.
+        def legacy_regular_and_lowercase_search_prefixes(data)
+          legacy_search_prefixes(data).
+            concat(legacy_lowercase_search_prefixes(data))
         end
 
         private
@@ -696,7 +781,12 @@ module Sequel
           # Setup the callables used in the metadata.
           encryptor = cryptor.method(encrypt_method)
           decryptor = cryptor.method(:decrypt)
-          data_searcher = cryptor.method(search_prefixes_method) if search_prefixes_method
+
+          if search_prefixes_method
+            # SEQUEL6: Default search_legacy to false
+            search_prefixes_method = :"legacy_#{search_prefixes_method}" if opts.fetch(:search_legacy, true)
+            data_searcher = cryptor.method(search_prefixes_method)
+          end
           key_searcher = lambda{cryptor.current_key_prefix(search_type)}
 
           if format = opts[:format]
