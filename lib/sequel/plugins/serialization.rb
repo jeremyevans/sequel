@@ -236,7 +236,7 @@ module Sequel
 
         # Serialize all deserialized values
         def serialize_deserialized_values
-          deserialized_values.each{|k,v| @values[k] = serialize_value(k, v)}
+          @deserialized_values.each{|k,v| @values[k] = serialize_value(k, v)} if @deserialized_values
         end
 
         # Serialize the column value.  Called before saving to ensure the serialized value

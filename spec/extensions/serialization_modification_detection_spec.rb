@@ -143,6 +143,11 @@ describe "serialization_modification_detection plugin" do
     o.changed_columns.must_equal [:h]
   end
 
+  it "should save when no columns have been deserialized" do
+    @o2.save(columns: :id)
+    @o2.changed_columns.must_equal []
+  end
+
   it "should work with frozen objects" do
     @o1.changed_columns.must_equal []
     @o1.h.must_equal({})
