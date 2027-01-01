@@ -1,0 +1,179 @@
+= Security Fixes
+
+* Sequel now avoids denial of service when typecasting an array or
+  hash with a large array or string offset value to Time. Previously,
+  it would treat the values as a rational and multiply them by 86400,
+  which allowed for denial of service.
+
+* When literalizing negative number values, Sequel now adds a space
+  before the - if the SQL ends in a dash, preventing the database
+  from considering that as the start of a comment. You were only
+  vulnerable to this if you were using literal SQL manually with
+  placeholders, and had a placeholder directly after a minus sign,
+  such as:
+
+    DB["UPDATE t SET c=c-? WHERE id = ?", v, id].update
+
+  In the above example, if an attacker can specify a negative
+  number for v and a string value for id, they can inject SQL by
+  using a newline in the string.
+
+* When using searchable encrypted column values in the
+  column_encryption plugin, the searchable data portion now uses
+  the first 32-bytes of the HMAC-SHA512 instead of using
+  HMAC-SHA256. This prevents an attacker from decrypting column
+  values if they can:
+
+  * Read encrypted column values in the database
+  * And either:
+    * Write searchable encrypted column values to the database
+      using the configured encryption key (even if they don't have
+      directly have access to the key)
+    * Perform a encrypted search and read the resulting database
+      query SQL (such as via database query log access)
+
+  Note that an attacker with only access to a database dump and no
+  online access to the database cannot decrypt column values by
+  exploiting this issue.
+
+  If you are using searchable encrypted column values, you should
+  reencrypt all searchable encrypted column values after upgrading.
+  If you believe an attacker may have had the access described above,
+  you should also rotate the column encryption key. You should also
+  use the new search_legacy: false option to prevent the searching
+  of previously encrypted values (:search_legacy will default to
+  false in Sequel 6).  See the column_encryption plugin for details
+  about how to safely handle an upgrade.
+
+  Note that if you are using column_encryption but have not enabled
+  searchable encrypted columns (encrypted columns are not searchable
+  by default), then no changes are needed.
+
+* Sequel no longer literalizes numeric (BigDecimal) literals with
+  too large exponents (absolute value over 1000) on databases that
+  do not support exponent numeric literals, as doing so can result
+  in denial of service
+
+  Sequel now treats inputs with too large exponents as invalid when
+  typecasting to BigDecimal. This is to avoid denial of service
+  attacks with application code that may call to_s("F") or to_i
+  (or other methods whose runtime depends on the size of the value)
+  on the values, or pass them to other methods that call
+  such methods.  Additionally, Sequel treats a BigDecimal value with
+  a too large exponent as invalid when typecasting to integer.
+
+  These BigDecimal issues were originally fixed in Sequel 5.111.1.
+
+= New Features
+
+* Database#repack has been added on PostgreSQL 19+, which supports
+  the new REPACK command for rewriting the physical table based on
+  column or index values:
+
+    DB.repack(table: :t, columns: [:c], concurrently: true)
+
+= Other Improvements
+
+* The proleptic Gregorian calendar is now used in the following
+  additional places:
+
+  * Typecasting to Date or DateTime
+  * Converting date/timestamp values retrieved from the database
+    in the sqlite, ado, and odbc adapters
+  * In the datetime_parse_to_time and string_date_time extensions
+  * The check for BC dates in the pg_extended_date_support extension
+
+  In the eval_inspect extension, if the Date or DateTime uses the
+  proleptic Gregorian calendar, the inspect value now includes it.
+
+* The xml_serializer plugin now unescapes text when deserializing
+  values, allowing values to round trip through the plugin.
+
+* An additional foreign key constraint violation is now recognized
+  on PostgreSQL 18+.
+
+* The order of composite primary key columns is now kept when
+  duplicating the table when emulating alter table operations on
+  SQLite 3.7.16+.
+
+* STRICT and WITHOUT ROWID are now kept when duplicating a table
+  when emulating alter table operations on SQLite 3.37+.
+
+* The sql_log_normalizer extension now preserves the original
+  encoding of the query string and handles normalizing negative
+  numeric values.
+
+* Sequel.extension now calls Kernel#require instead of Kernel.require,
+  fixing cases where the file to load is in an external gem that
+  has not already been loaded (this was a regression introduced in
+  Sequel 5.110.0).
+
+* The pg_hstore extension now correctly handles hstore keys and
+  values ending in a backslash.
+
+* The serialization_modification_detection plugin now correctly
+  detects in-place changes to serialized values after saving in
+  addition to before saving.
+
+* Database#with_advisory_lock on PostgreSQL and MySQL now uses
+  the :default server if a :server option is unspecified. This
+  fixes incorrect behavior if the sharding support is used and
+  a :read_only shard has been configured.
+
+* Adapter schemes containing ../ or ..\ are now rejected when
+  requiring adapter files, preventing the ability to abuse the
+  support to require arbitary Ruby files. This isn't considered
+  a security issue as user input should not be used for adapter
+  schemes.
+
+* Sequel now quotes identifiers in the following cases to prevent
+  abusing the support to inject SQL. None of these are considered
+  security issues as they shouldn't be called with user input:
+
+  * Prepared transaction IDs in the jdbc/h2 adapter
+  * Stored procedure names in Database#call_sproc in the mysql and
+    mysql2 adapters.
+  * Prepared transaction names in the mysql adapter or mysql2 adapter
+    when using mysql2 < 0.4.0.
+  * Table names given to Database#schema on SQLAnywhere
+
+* Sequel's documentation for placeholder substitution has been
+  updated to make it clear that you should not provide a hash
+  of values when using ? placeholders, as a hash turns on named
+  placeholder substitution.
+
+= Deprecations
+
+* The DATETIME_YEAR_1 and TIME_YEAR_1 constants in the
+  pg_extended_date_support extension are now deprecated.
+
+= Backwards Compatibility
+
+* When typecasting the offset value in an array or hash to Time,
+  Sequel now treats string and integer values differently than it
+  did previously. String and integer values are now passed
+  directly to Time.new, and will be rejected if Time.new rejected
+  them. Previously, using a string offset resulted in an incorrect
+  offset, and using a integer offset was treated as specifying the
+  number of days instead of the number of seconds. Note that
+  passing the strings directly can break a previously working-by-
+  accident case of passing "+0000" on Ruby < 3.1, as Time.new on
+  Ruby < 3.1 requires colon in the offset (e.g. "+00:00"). Also note
+  that the behavior when Sequel.datetime_class is DateTime is
+  unchanged (that support is already deprecated).
+
+* The column_encryption plugin now randomizes padding. It was always
+  intended to randomize padding, but due to an implementation bug,
+  padding was not randomized previously. Note that this potentially
+  increases padding, which could result in the encrypted values being
+  larger than they were previously, by up to 8 bytes by default.
+
+* On PostgreSQL and Oracle, Sequel now literalizes numeric
+  (BigDecimal) literals using exponents. This is faster, but results
+  in different SQL, so tests checking for specific SQL may need to
+  be updated.
+
+* Sequel uses the proleptic Gregorian for the maximum date on
+  PostgreSQL. This changes the marshalled value, which means the
+  schema dumps using the schema_dumper extension can change even
+  though the max date value is considered equal to the previous value.
