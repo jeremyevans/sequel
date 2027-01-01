@@ -65,14 +65,14 @@ Sequel::Plugins::ColumnEncryption::DatasetMethods
 [show source]
 </a>
 <pre id='method-i-needing_reencryption-source'>    <span class="ruby-comment"># File lib/sequel/plugins/column_encryption.rb</span>
-<span class="line-num">738</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">needing_reencryption</span>
-<span class="line-num">739</span>   <span class="ruby-identifier">incorrect_column_prefixes</span> = <span class="ruby-identifier">model</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:column_encryption_metadata</span>).<span class="ruby-identifier">map</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">column</span>, <span class="ruby-identifier">metadata</span><span class="ruby-operator">|</span>
-<span class="line-num">740</span>     <span class="ruby-identifier">prefix</span> = <span class="ruby-identifier">metadata</span>.<span class="ruby-identifier">key_searcher</span>.<span class="ruby-identifier">call</span>
-<span class="line-num">741</span>     (<span class="ruby-constant">Sequel</span>[<span class="ruby-identifier">column</span>] <span class="ruby-operator">&lt;</span> <span class="ruby-identifier">prefix</span>) <span class="ruby-operator">|</span> (<span class="ruby-constant">Sequel</span>[<span class="ruby-identifier">column</span>] <span class="ruby-operator">&gt;</span> <span class="ruby-identifier">prefix</span> <span class="ruby-operator">+</span> <span class="ruby-string">&#39;B&#39;</span>)
-<span class="line-num">742</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">743</span> 
-<span class="line-num">744</span>   <span class="ruby-identifier">where</span>(<span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">|</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">incorrect_column_prefixes</span>))
-<span class="line-num">745</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">869</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">needing_reencryption</span>
+<span class="line-num">870</span>   <span class="ruby-identifier">incorrect_column_prefixes</span> = <span class="ruby-identifier">model</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:column_encryption_metadata</span>).<span class="ruby-identifier">map</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">column</span>, <span class="ruby-identifier">metadata</span><span class="ruby-operator">|</span>
+<span class="line-num">871</span>     <span class="ruby-identifier">prefix</span> = <span class="ruby-identifier">metadata</span>.<span class="ruby-identifier">key_searcher</span>.<span class="ruby-identifier">call</span>
+<span class="line-num">872</span>     (<span class="ruby-constant">Sequel</span>[<span class="ruby-identifier">column</span>] <span class="ruby-operator">&lt;</span> <span class="ruby-identifier">prefix</span>) <span class="ruby-operator">|</span> (<span class="ruby-constant">Sequel</span>[<span class="ruby-identifier">column</span>] <span class="ruby-operator">&gt;</span> <span class="ruby-identifier">prefix</span> <span class="ruby-operator">+</span> <span class="ruby-string">&#39;B&#39;</span>)
+<span class="line-num">873</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">874</span> 
+<span class="line-num">875</span>   <span class="ruby-identifier">where</span>(<span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">|</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">incorrect_column_prefixes</span>))
+<span class="line-num">876</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-with_encrypted_value'>
@@ -91,16 +91,16 @@ Sequel::Plugins::ColumnEncryption::DatasetMethods
 [show source]
 </a>
 <pre id='method-i-with_encrypted_value-source'>    <span class="ruby-comment"># File lib/sequel/plugins/column_encryption.rb</span>
-<span class="line-num">725</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">with_encrypted_value</span>(<span class="ruby-identifier">column</span>, <span class="ruby-identifier">value</span>)
-<span class="line-num">726</span>   <span class="ruby-identifier">metadata</span> = <span class="ruby-identifier">model</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:column_encryption_metadata</span>)[<span class="ruby-identifier">column</span>]
-<span class="line-num">727</span>   
-<span class="line-num">728</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">metadata</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">metadata</span>.<span class="ruby-identifier">data_searcher</span>
-<span class="line-num">729</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;lookup for encrypted column #{column.inspect} is not supported&quot;</span>
-<span class="line-num">730</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">731</span> 
-<span class="line-num">732</span>   <span class="ruby-identifier">prefixes</span> = <span class="ruby-identifier">metadata</span>.<span class="ruby-identifier">data_searcher</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">value</span>)
-<span class="line-num">733</span>   <span class="ruby-identifier">where</span>(<span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">|</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">prefixes</span>.<span class="ruby-identifier">map</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">v</span><span class="ruby-operator">|</span> <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">like</span>(<span class="ruby-identifier">column</span>, <span class="ruby-node">&quot;#{escape_like(v)}%&quot;</span>)}))
-<span class="line-num">734</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">856</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">with_encrypted_value</span>(<span class="ruby-identifier">column</span>, <span class="ruby-identifier">value</span>)
+<span class="line-num">857</span>   <span class="ruby-identifier">metadata</span> = <span class="ruby-identifier">model</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:column_encryption_metadata</span>)[<span class="ruby-identifier">column</span>]
+<span class="line-num">858</span>   
+<span class="line-num">859</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">metadata</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">metadata</span>.<span class="ruby-identifier">data_searcher</span>
+<span class="line-num">860</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;lookup for encrypted column #{column.inspect} is not supported&quot;</span>
+<span class="line-num">861</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">862</span> 
+<span class="line-num">863</span>   <span class="ruby-identifier">prefixes</span> = <span class="ruby-identifier">metadata</span>.<span class="ruby-identifier">data_searcher</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">value</span>)
+<span class="line-num">864</span>   <span class="ruby-identifier">where</span>(<span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">|</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">prefixes</span>.<span class="ruby-identifier">map</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">v</span><span class="ruby-operator">|</span> <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">like</span>(<span class="ruby-identifier">column</span>, <span class="ruby-node">&quot;#{escape_like(v)}%&quot;</span>)}))
+<span class="line-num">865</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

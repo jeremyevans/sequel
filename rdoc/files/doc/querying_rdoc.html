@@ -965,6 +965,8 @@ doc/querying.rdoc
 <span class="ruby-comment"># SELECT * FROM artists WHERE id = 5</span>
 </pre>
 
+<p>Note that if you use <code>?</code> placeholders, you should not pass a hash as a single argument, as that will turn on the named placeholder mode.</p>
+
 <p>Note that if you specify the dataset using custom SQL, you can still call the dataset modification methods, but in many cases they will appear to have no affect:</p>
 
 <pre class="ruby"><span class="ruby-constant">DB</span>[<span class="ruby-string">&quot;SELECT * FROM artists&quot;</span>].<span class="ruby-identifier">select</span>(<span class="ruby-value">:name</span>).<span class="ruby-identifier">order</span>(<span class="ruby-value">:id</span>)

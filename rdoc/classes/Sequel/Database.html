@@ -1850,34 +1850,38 @@ Superclass:
 <a class='source-toggle' href='#' onclick='toggleCode(&#39;method-c-load_adapter-source&#39;); return false'>
 [show source]
 </a>
-<pre id='method-c-load_adapter-source'>   <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">73</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_adapter</span>(<span class="ruby-identifier">scheme</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">74</span>   <span class="ruby-identifier">map</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:map</span>] <span class="ruby-operator">||</span> <span class="ruby-constant">ADAPTER_MAP</span>
-<span class="line-num">75</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">subdir</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:subdir</span>]
-<span class="line-num">76</span>     <span class="ruby-identifier">file</span> = <span class="ruby-node">&quot;#{subdir}/#{scheme}&quot;</span>
-<span class="line-num">77</span>   <span class="ruby-keyword">else</span>
-<span class="line-num">78</span>     <span class="ruby-identifier">file</span> = <span class="ruby-identifier">scheme</span>
-<span class="line-num">79</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">80</span>   
-<span class="line-num">81</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">obj</span> = <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">map</span>[<span class="ruby-identifier">scheme</span>]}
-<span class="line-num">82</span>     <span class="ruby-comment"># attempt to load the adapter file</span>
-<span class="line-num">83</span>     <span class="ruby-keyword">begin</span>
-<span class="line-num">84</span>       <span class="ruby-identifier">require</span> <span class="ruby-node">&quot;sequel/adapters/#{file}&quot;</span>
-<span class="line-num">85</span>     <span class="ruby-keyword">rescue</span> <span class="ruby-constant">LoadError</span> <span class="ruby-operator">=&gt;</span> <span class="ruby-identifier">e</span>
-<span class="line-num">86</span>       <span class="ruby-comment"># If subadapter file doesn&#39;t exist, just return,</span>
-<span class="line-num">87</span>       <span class="ruby-comment"># using the main adapter class without database customizations.</span>
-<span class="line-num">88</span>       <span class="ruby-keyword">return</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">subdir</span>
-<span class="line-num">89</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">convert_exception_class</span>(<span class="ruby-identifier">e</span>, <span class="ruby-constant">AdapterNotFound</span>)
-<span class="line-num">90</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">91</span>     
-<span class="line-num">92</span>     <span class="ruby-comment"># make sure we actually loaded the adapter</span>
-<span class="line-num">93</span>     <span class="ruby-keyword">unless</span> <span class="ruby-identifier">obj</span> = <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">map</span>[<span class="ruby-identifier">scheme</span>]}
-<span class="line-num">94</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">AdapterNotFound</span>, <span class="ruby-node">&quot;Could not load #{file} adapter: adapter class not registered in ADAPTER_MAP&quot;</span>
-<span class="line-num">95</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">96</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">97</span> 
-<span class="line-num">98</span>   <span class="ruby-identifier">obj</span>
-<span class="line-num">99</span> <span class="ruby-keyword">end</span></pre>
+<pre id='method-c-load_adapter-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
+<span class="line-num"> 73</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_adapter</span>(<span class="ruby-identifier">scheme</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
+<span class="line-num"> 74</span>   <span class="ruby-identifier">map</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:map</span>] <span class="ruby-operator">||</span> <span class="ruby-constant">ADAPTER_MAP</span>
+<span class="line-num"> 75</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">obj</span> = <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">map</span>[<span class="ruby-identifier">scheme</span>]}
+<span class="line-num"> 76</span>     <span class="ruby-identifier">file</span> = <span class="ruby-keyword">if</span> <span class="ruby-identifier">subdir</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:subdir</span>]
+<span class="line-num"> 77</span>       <span class="ruby-node">&quot;#{subdir}/#{scheme}&quot;</span>
+<span class="line-num"> 78</span>     <span class="ruby-keyword">else</span>
+<span class="line-num"> 79</span>       <span class="ruby-identifier">scheme</span>.<span class="ruby-identifier">to_s</span>
+<span class="line-num"> 80</span>     <span class="ruby-keyword">end</span>
+<span class="line-num"> 81</span> 
+<span class="line-num"> 82</span>     <span class="ruby-keyword">if</span> <span class="ruby-regexp">%r{\.\.[/\\]}</span> <span class="ruby-operator">=~</span> <span class="ruby-identifier">file</span>
+<span class="line-num"> 83</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;cannot use adapter with ../ for security reasons&quot;</span>
+<span class="line-num"> 84</span>     <span class="ruby-keyword">end</span>
+<span class="line-num"> 85</span> 
+<span class="line-num"> 86</span>     <span class="ruby-comment"># attempt to load the adapter file</span>
+<span class="line-num"> 87</span>     <span class="ruby-keyword">begin</span>
+<span class="line-num"> 88</span>       <span class="ruby-identifier">require</span> <span class="ruby-node">&quot;sequel/adapters/#{file}&quot;</span>
+<span class="line-num"> 89</span>     <span class="ruby-keyword">rescue</span> <span class="ruby-constant">LoadError</span> <span class="ruby-operator">=&gt;</span> <span class="ruby-identifier">e</span>
+<span class="line-num"> 90</span>       <span class="ruby-comment"># If subadapter file doesn&#39;t exist, just return,</span>
+<span class="line-num"> 91</span>       <span class="ruby-comment"># using the main adapter class without database customizations.</span>
+<span class="line-num"> 92</span>       <span class="ruby-keyword">return</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">subdir</span>
+<span class="line-num"> 93</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">convert_exception_class</span>(<span class="ruby-identifier">e</span>, <span class="ruby-constant">AdapterNotFound</span>)
+<span class="line-num"> 94</span>     <span class="ruby-keyword">end</span>
+<span class="line-num"> 95</span>     
+<span class="line-num"> 96</span>     <span class="ruby-comment"># make sure we actually loaded the adapter</span>
+<span class="line-num"> 97</span>     <span class="ruby-keyword">unless</span> <span class="ruby-identifier">obj</span> = <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">map</span>[<span class="ruby-identifier">scheme</span>]}
+<span class="line-num"> 98</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">AdapterNotFound</span>, <span class="ruby-node">&quot;Could not load #{file} adapter: adapter class not registered in ADAPTER_MAP&quot;</span>
+<span class="line-num"> 99</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">100</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">101</span> 
+<span class="line-num">102</span>   <span class="ruby-identifier">obj</span>
+<span class="line-num">103</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-class' id='method-method-c-set_shared_adapter_scheme'>
@@ -1919,9 +1923,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-c-set_shared_adapter_scheme-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">143</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">set_shared_adapter_scheme</span>(<span class="ruby-identifier">scheme</span>, <span class="ruby-identifier">mod</span>)
-<span class="line-num">144</span>   <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-constant">SHARED_ADAPTER_MAP</span>[<span class="ruby-identifier">scheme</span>] = <span class="ruby-identifier">mod</span>}
-<span class="line-num">145</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">147</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">set_shared_adapter_scheme</span>(<span class="ruby-identifier">scheme</span>, <span class="ruby-identifier">mod</span>)
+<span class="line-num">148</span>   <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-constant">SHARED_ADAPTER_MAP</span>[<span class="ruby-identifier">scheme</span>] = <span class="ruby-identifier">mod</span>}
+<span class="line-num">149</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <h2>Public Instance methods</h2>
@@ -1945,9 +1949,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-adapter_scheme-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">158</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">adapter_scheme</span>
-<span class="line-num">159</span>   <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">adapter_scheme</span>
-<span class="line-num">160</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">162</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">adapter_scheme</span>
+<span class="line-num">163</span>   <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">adapter_scheme</span>
+<span class="line-num">164</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-add_servers'>
@@ -1971,15 +1975,15 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-add_servers-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">170</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">add_servers</span>(<span class="ruby-identifier">servers</span>)
-<span class="line-num">171</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">sharded?</span>
-<span class="line-num">172</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;cannot call Database#add_servers on a Database instance that does not use a sharded connection pool&quot;</span>
-<span class="line-num">173</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">174</span> 
-<span class="line-num">175</span>   <span class="ruby-identifier">h</span> = <span class="ruby-ivar">@opts</span>[<span class="ruby-value">:servers</span>]
-<span class="line-num">176</span>   <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">h</span>.<span class="ruby-identifier">merge!</span>(<span class="ruby-identifier">servers</span>)}
-<span class="line-num">177</span>   <span class="ruby-ivar">@pool</span>.<span class="ruby-identifier">add_servers</span>(<span class="ruby-identifier">servers</span>.<span class="ruby-identifier">keys</span>)
-<span class="line-num">178</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">174</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">add_servers</span>(<span class="ruby-identifier">servers</span>)
+<span class="line-num">175</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">sharded?</span>
+<span class="line-num">176</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;cannot call Database#add_servers on a Database instance that does not use a sharded connection pool&quot;</span>
+<span class="line-num">177</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">178</span> 
+<span class="line-num">179</span>   <span class="ruby-identifier">h</span> = <span class="ruby-ivar">@opts</span>[<span class="ruby-value">:servers</span>]
+<span class="line-num">180</span>   <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">h</span>.<span class="ruby-identifier">merge!</span>(<span class="ruby-identifier">servers</span>)}
+<span class="line-num">181</span>   <span class="ruby-ivar">@pool</span>.<span class="ruby-identifier">add_servers</span>(<span class="ruby-identifier">servers</span>.<span class="ruby-identifier">keys</span>)
+<span class="line-num">182</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-database_type'>
@@ -2002,9 +2006,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-database_type-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">189</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">database_type</span>
-<span class="line-num">190</span>   <span class="ruby-identifier">adapter_scheme</span>
-<span class="line-num">191</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">193</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">database_type</span>
+<span class="line-num">194</span>   <span class="ruby-identifier">adapter_scheme</span>
+<span class="line-num">195</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-disconnect'>
@@ -2035,9 +2039,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-disconnect-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">203</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">disconnect</span>(<span class="ruby-identifier">opts</span> = <span class="ruby-constant">OPTS</span>)
-<span class="line-num">204</span>   <span class="ruby-identifier">pool</span>.<span class="ruby-identifier">disconnect</span>(<span class="ruby-identifier">opts</span>)
-<span class="line-num">205</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">207</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">disconnect</span>(<span class="ruby-identifier">opts</span> = <span class="ruby-constant">OPTS</span>)
+<span class="line-num">208</span>   <span class="ruby-identifier">pool</span>.<span class="ruby-identifier">disconnect</span>(<span class="ruby-identifier">opts</span>)
+<span class="line-num">209</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-disconnect_connection'>
@@ -2056,9 +2060,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-disconnect_connection-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">210</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">disconnect_connection</span>(<span class="ruby-identifier">conn</span>)
-<span class="line-num">211</span>   <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">close</span>
-<span class="line-num">212</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">214</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">disconnect_connection</span>(<span class="ruby-identifier">conn</span>)
+<span class="line-num">215</span>   <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">close</span>
+<span class="line-num">216</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-new_connection'>
@@ -2077,26 +2081,26 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-new_connection-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">244</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">new_connection</span>(<span class="ruby-identifier">server</span>)
-<span class="line-num">245</span>   <span class="ruby-identifier">conn</span> = <span class="ruby-identifier">connect</span>(<span class="ruby-identifier">server</span>)
-<span class="line-num">246</span>   <span class="ruby-identifier">opts</span> = <span class="ruby-identifier">server_opts</span>(<span class="ruby-identifier">server</span>)
-<span class="line-num">247</span> 
-<span class="line-num">248</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">ac</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:after_connect</span>]
-<span class="line-num">249</span>     <span class="ruby-keyword">if</span> <span class="ruby-identifier">ac</span>.<span class="ruby-identifier">arity</span> <span class="ruby-operator">==</span> <span class="ruby-value">2</span>
-<span class="line-num">250</span>       <span class="ruby-identifier">ac</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">conn</span>, <span class="ruby-identifier">server</span>)
-<span class="line-num">251</span>     <span class="ruby-keyword">else</span>
-<span class="line-num">252</span>       <span class="ruby-identifier">ac</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">conn</span>)
-<span class="line-num">253</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">254</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">255</span> 
-<span class="line-num">256</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">cs</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:connect_sqls</span>]
-<span class="line-num">257</span>     <span class="ruby-identifier">cs</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">sql</span><span class="ruby-operator">|</span>
-<span class="line-num">258</span>       <span class="ruby-identifier">log_connection_execute</span>(<span class="ruby-identifier">conn</span>, <span class="ruby-identifier">sql</span>)
-<span class="line-num">259</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">260</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">261</span> 
-<span class="line-num">262</span>   <span class="ruby-identifier">conn</span>
-<span class="line-num">263</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">248</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">new_connection</span>(<span class="ruby-identifier">server</span>)
+<span class="line-num">249</span>   <span class="ruby-identifier">conn</span> = <span class="ruby-identifier">connect</span>(<span class="ruby-identifier">server</span>)
+<span class="line-num">250</span>   <span class="ruby-identifier">opts</span> = <span class="ruby-identifier">server_opts</span>(<span class="ruby-identifier">server</span>)
+<span class="line-num">251</span> 
+<span class="line-num">252</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">ac</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:after_connect</span>]
+<span class="line-num">253</span>     <span class="ruby-keyword">if</span> <span class="ruby-identifier">ac</span>.<span class="ruby-identifier">arity</span> <span class="ruby-operator">==</span> <span class="ruby-value">2</span>
+<span class="line-num">254</span>       <span class="ruby-identifier">ac</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">conn</span>, <span class="ruby-identifier">server</span>)
+<span class="line-num">255</span>     <span class="ruby-keyword">else</span>
+<span class="line-num">256</span>       <span class="ruby-identifier">ac</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">conn</span>)
+<span class="line-num">257</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">258</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">259</span> 
+<span class="line-num">260</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">cs</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:connect_sqls</span>]
+<span class="line-num">261</span>     <span class="ruby-identifier">cs</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">sql</span><span class="ruby-operator">|</span>
+<span class="line-num">262</span>       <span class="ruby-identifier">log_connection_execute</span>(<span class="ruby-identifier">conn</span>, <span class="ruby-identifier">sql</span>)
+<span class="line-num">263</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">264</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">265</span> 
+<span class="line-num">266</span>   <span class="ruby-identifier">conn</span>
+<span class="line-num">267</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-remove_servers'>
@@ -2120,15 +2124,15 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-remove_servers-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">223</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">remove_servers</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">servers</span>)
-<span class="line-num">224</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">sharded?</span>
-<span class="line-num">225</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;cannot call Database#remove_servers on a Database instance that does not use a sharded connection pool&quot;</span>
-<span class="line-num">226</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">227</span> 
-<span class="line-num">228</span>   <span class="ruby-identifier">h</span> = <span class="ruby-ivar">@opts</span>[<span class="ruby-value">:servers</span>]
-<span class="line-num">229</span>   <span class="ruby-identifier">servers</span>.<span class="ruby-identifier">flatten</span>.<span class="ruby-identifier">each</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">s</span><span class="ruby-operator">|</span> <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">h</span>.<span class="ruby-identifier">delete</span>(<span class="ruby-identifier">s</span>)}}
-<span class="line-num">230</span>   <span class="ruby-ivar">@pool</span>.<span class="ruby-identifier">remove_servers</span>(<span class="ruby-identifier">servers</span>)
-<span class="line-num">231</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">227</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">remove_servers</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">servers</span>)
+<span class="line-num">228</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">sharded?</span>
+<span class="line-num">229</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;cannot call Database#remove_servers on a Database instance that does not use a sharded connection pool&quot;</span>
+<span class="line-num">230</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">231</span> 
+<span class="line-num">232</span>   <span class="ruby-identifier">h</span> = <span class="ruby-ivar">@opts</span>[<span class="ruby-value">:servers</span>]
+<span class="line-num">233</span>   <span class="ruby-identifier">servers</span>.<span class="ruby-identifier">flatten</span>.<span class="ruby-identifier">each</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">s</span><span class="ruby-operator">|</span> <span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">synchronize</span>{<span class="ruby-identifier">h</span>.<span class="ruby-identifier">delete</span>(<span class="ruby-identifier">s</span>)}}
+<span class="line-num">234</span>   <span class="ruby-ivar">@pool</span>.<span class="ruby-identifier">remove_servers</span>(<span class="ruby-identifier">servers</span>)
+<span class="line-num">235</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-servers'>
@@ -2151,9 +2155,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-servers-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">237</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">servers</span>
-<span class="line-num">238</span>   <span class="ruby-identifier">pool</span>.<span class="ruby-identifier">servers</span>
-<span class="line-num">239</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">241</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">servers</span>
+<span class="line-num">242</span>   <span class="ruby-identifier">pool</span>.<span class="ruby-identifier">servers</span>
+<span class="line-num">243</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-single_threaded-3F'>
@@ -2172,9 +2176,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-single_threaded-3F-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">266</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">single_threaded?</span>
-<span class="line-num">267</span>   <span class="ruby-ivar">@single_threaded</span>
-<span class="line-num">268</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">270</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">single_threaded?</span>
+<span class="line-num">271</span>   <span class="ruby-ivar">@single_threaded</span>
+<span class="line-num">272</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-synchronize'>
@@ -2200,9 +2204,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-synchronize-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">282</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">synchronize</span>(<span class="ruby-identifier">server</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">283</span>   <span class="ruby-ivar">@pool</span>.<span class="ruby-identifier">hold</span>(<span class="ruby-identifier">server</span> <span class="ruby-operator">||</span> <span class="ruby-value">:default</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">284</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">286</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">synchronize</span>(<span class="ruby-identifier">server</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">287</span>   <span class="ruby-ivar">@pool</span>.<span class="ruby-identifier">hold</span>(<span class="ruby-identifier">server</span> <span class="ruby-operator">||</span> <span class="ruby-value">:default</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">288</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-test_connection'>
@@ -2221,10 +2225,10 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-test_connection-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">290</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">test_connection</span>(<span class="ruby-identifier">server</span>=<span class="ruby-keyword">nil</span>)
-<span class="line-num">291</span>   <span class="ruby-identifier">synchronize</span>(<span class="ruby-identifier">server</span>){<span class="ruby-operator">|</span><span class="ruby-identifier">conn</span><span class="ruby-operator">|</span>}
-<span class="line-num">292</span>   <span class="ruby-keyword">true</span>
-<span class="line-num">293</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">294</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">test_connection</span>(<span class="ruby-identifier">server</span>=<span class="ruby-keyword">nil</span>)
+<span class="line-num">295</span>   <span class="ruby-identifier">synchronize</span>(<span class="ruby-identifier">server</span>){<span class="ruby-operator">|</span><span class="ruby-identifier">conn</span><span class="ruby-operator">|</span>}
+<span class="line-num">296</span>   <span class="ruby-keyword">true</span>
+<span class="line-num">297</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-valid_connection-3F'>
@@ -2243,16 +2247,16 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-valid_connection-3F-source'>    <span class="ruby-comment"># File lib/sequel/database/connecting.rb</span>
-<span class="line-num">299</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">valid_connection?</span>(<span class="ruby-identifier">conn</span>)
-<span class="line-num">300</span>   <span class="ruby-identifier">sql</span> = <span class="ruby-identifier">valid_connection_sql</span>
-<span class="line-num">301</span>   <span class="ruby-keyword">begin</span>
-<span class="line-num">302</span>     <span class="ruby-identifier">log_connection_execute</span>(<span class="ruby-identifier">conn</span>, <span class="ruby-identifier">sql</span>)
-<span class="line-num">303</span>   <span class="ruby-keyword">rescue</span> <span class="ruby-constant">Sequel</span><span class="ruby-operator">::</span><span class="ruby-constant">DatabaseError</span>, <span class="ruby-operator">*</span><span class="ruby-identifier">database_error_classes</span>
-<span class="line-num">304</span>     <span class="ruby-keyword">false</span>
-<span class="line-num">305</span>   <span class="ruby-keyword">else</span>
-<span class="line-num">306</span>     <span class="ruby-keyword">true</span>
-<span class="line-num">307</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">308</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">303</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">valid_connection?</span>(<span class="ruby-identifier">conn</span>)
+<span class="line-num">304</span>   <span class="ruby-identifier">sql</span> = <span class="ruby-identifier">valid_connection_sql</span>
+<span class="line-num">305</span>   <span class="ruby-keyword">begin</span>
+<span class="line-num">306</span>     <span class="ruby-identifier">log_connection_execute</span>(<span class="ruby-identifier">conn</span>, <span class="ruby-identifier">sql</span>)
+<span class="line-num">307</span>   <span class="ruby-keyword">rescue</span> <span class="ruby-constant">Sequel</span><span class="ruby-operator">::</span><span class="ruby-constant">DatabaseError</span>, <span class="ruby-operator">*</span><span class="ruby-identifier">database_error_classes</span>
+<span class="line-num">308</span>     <span class="ruby-keyword">false</span>
+<span class="line-num">309</span>   <span class="ruby-keyword">else</span>
+<span class="line-num">310</span>     <span class="ruby-keyword">true</span>
+<span class="line-num">311</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">312</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>
@@ -2557,7 +2561,7 @@ Superclass:
 <tr class='top-aligned-row context-row'>
 <td class='context-item-name'>FOREIGN_KEY_CONSTRAINT_SQLSTATES</td>
 <td>=</td>
-<td class='context-item-value'>%w'23503 23506 23504'.freeze.each(&:freeze)</td>
+<td class='context-item-value'>%w'23503 23506 23504 23001'.freeze.each(&:freeze)</td>
 <td>&nbsp;</td>
 <td class='context-item-desc'></td>
 </tr>

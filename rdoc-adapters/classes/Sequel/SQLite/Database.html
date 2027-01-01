@@ -351,7 +351,7 @@ are no longer used.</pre>
 <span class="line-num">217</span>   <span class="ruby-keyword">when</span> <span class="ruby-constant">Integer</span>
 <span class="line-num">218</span>     <span class="ruby-keyword">super</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">at</span>(<span class="ruby-identifier">s</span>).<span class="ruby-identifier">to_s</span>)
 <span class="line-num">219</span>   <span class="ruby-keyword">when</span> <span class="ruby-constant">Float</span>
-<span class="line-num">220</span>     <span class="ruby-keyword">super</span>(<span class="ruby-constant">DateTime</span>.<span class="ruby-identifier">jd</span>(<span class="ruby-identifier">s</span>).<span class="ruby-identifier">to_s</span>)
+<span class="line-num">220</span>     <span class="ruby-keyword">super</span>(<span class="ruby-constant">DateTime</span>.<span class="ruby-identifier">jd</span>(<span class="ruby-identifier">s</span>).<span class="ruby-identifier">gregorian</span>.<span class="ruby-identifier">to_s</span>)
 <span class="line-num">221</span>   <span class="ruby-keyword">else</span>
 <span class="line-num">222</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Sequel</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;unhandled type when converting to : #{s.inspect} (#{s.class.inspect})&quot;</span>
 <span class="line-num">223</span>   <span class="ruby-keyword">end</span>

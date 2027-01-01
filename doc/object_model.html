@@ -511,6 +511,13 @@
 <span class="ruby-string">&#39;:b = :v&#39;</span>.<span class="ruby-identifier">lit</span>(<span class="ruby-value">b:</span> <span class="ruby-value">:a</span>, <span class="ruby-value">v:</span> <span class="ruby-value">1</span>) <span class="ruby-comment"># core_extensions extension</span>
 </pre>
 
+<p>Note that if you use <code>?</code> placeholders, and pass in a single additional argument, ensure that the argument is not a hash. For example, if you use:</p>
+
+<pre class="ruby"><span class="ruby-constant">Sequel</span>.<span class="ruby-identifier">lit</span>(<span class="ruby-string">&quot;name LIKE ?&quot;</span>, <span class="ruby-identifier">value</span>)
+</pre>
+
+<p>You should ensure that <code>value</code> is not a hash, because that would switch to using named placeholder substitution.</p>
+
 <h3 id="label-Sequel-3A-3ASQL-3A-3AOrderedExpression"><a href="#label-Sequel-3A-3ASQL-3A-3AOrderedExpression"><a href="..//rdoc/classes/Sequel/SQL/OrderedExpression.html"><code>Sequel::SQL::OrderedExpression</code></a></a></h3>
 
 <p><a href="..//rdoc/classes/Sequel/SQL/OrderedExpression.html"><code>Sequel::SQL::OrderedExpression</code></a> objects represent ascending or descending sorts, used by the Dataset order methods.  They take an expression, and whether to sort it ascending or descending:</p>

@@ -100,6 +100,13 @@
 <pre class="ruby"><span class="ruby-constant">DB</span>[<span class="ruby-string">&quot;SELECT * FROM albums&quot;</span>].<span class="ruby-identifier">all</span> <span class="ruby-comment"># [{:id=&gt;1, :name=&gt;&#39;RF&#39;, ...}, ...]</span>
 </pre>
 
+<p>Note that if you use <code>?</code> placeholders, and pass in a single additional argument, ensure that the argument is not a hash. For example, if you use:</p>
+
+<pre class="ruby"><span class="ruby-constant">DB</span>.<span class="ruby-identifier">fetch</span>(<span class="ruby-string">&quot;SELECT * FROM albums WHERE name LIKE ?&quot;</span>, <span class="ruby-identifier">value</span>)
+</pre>
+
+<p>You should ensure that <code>value</code> is not a hash, because that would switch to using named placeholder substitution.</p>
+
 <h3 id="label-INSERT-2C+UPDATE-2C+DELETE"><a href="#label-INSERT-2C+UPDATE-2C+DELETE">INSERT, UPDATE, DELETE</a></h3>
 
 <p>INSERT, UPDATE, and DELETE all work the same way.  You first create the dataset with the SQL you want to execute using <code>Database#[]</code>:</p>

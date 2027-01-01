@@ -1,0 +1,157 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang='en'>
+<head>
+<title>5.112.0.txt</title>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+<link href='../../../css/style.css' media='screen' rel='stylesheet' type='text/css'>
+<script type='text/javascript'>
+  function popupCode(url) {
+    window.open(url, "Code", "resizable=yes,scrollbars=yes,toolbar=no,status=no,height=150,width=400")
+  }
+  
+  function toggleCode(id) {
+    var code = document.getElementById(id)
+  
+    code.style.display = code.style.display != 'block' ? 'block' : 'none'
+    return true
+  }
+  
+  // Make codeblocks hidden by default
+  document.writeln('<' + 'style type="text/css">.method .source pre { display: none }<\/style>')
+</script>
+</head>
+<body class='page'>
+<div class='file' id='wrapper'>
+<div class='header'>
+<h1 class='name'>5.112.0.txt
+</h1>
+<div class='paths'>
+doc/release_notes/5.112.0.txt
+</div>
+</div>
+<div id='content'>
+<div id='text'>
+<div id='description'>
+<h1 id="label-Security+Fixes"><a href="#label-Security+Fixes">Security Fixes</a></h1>
+<ul><li>
+<p><a href="../../../classes/Sequel.html"><code>Sequel</code></a> now avoids denial of service when typecasting an array or hash with a large array or string offset value to Time. Previously, it would treat the values as a rational and multiply them by 86400, which allowed for denial of service.</p>
+</li><li>
+<p>When literalizing negative number values, <a href="../../../classes/Sequel.html"><code>Sequel</code></a> now adds a space before the - if the SQL ends in a dash, preventing the database from considering that as the start of a comment. You were only vulnerable to this if you were using literal SQL manually with placeholders, and had a placeholder directly after a minus sign, such as:</p>
+
+<pre class="ruby"><span class="ruby-constant">DB</span>[<span class="ruby-string">&quot;UPDATE t SET c=c-? WHERE id = ?&quot;</span>, <span class="ruby-identifier">v</span>, <span class="ruby-identifier">id</span>].<span class="ruby-identifier">update</span>
+</pre>
+
+<p>In the above example, if an attacker can specify a negative number for v and a string value for id, they can inject SQL by using a newline in the string.</p>
+</li><li>
+<p>When using searchable encrypted column values in the column_encryption plugin, the searchable data portion now uses the first 32-bytes of the HMAC-SHA512 instead of using HMAC-SHA256. This prevents an attacker from decrypting column values if they can:</p>
+<ul><li>
+<p>Read encrypted column values in the database</p>
+</li><li>
+<p>And either:</p>
+<ul><li>
+<p>Write searchable encrypted column values to the database using the configured encryption key (even if they don’t have directly have access to the key)</p>
+</li><li>
+<p>Perform a encrypted search and read the resulting database query SQL (such as via database query log access)</p>
+</li></ul>
+</li></ul>
+
+<p>Note that an attacker with only access to a database dump and no online access to the database cannot decrypt column values by exploiting this issue.</p>
+
+<p>If you are using searchable encrypted column values, you should reencrypt all searchable encrypted column values after upgrading. If you believe an attacker may have had the access described above, you should also rotate the column encryption key. You should also use the new search_legacy: false option to prevent the searching of previously encrypted values (:search_legacy will default to false in <a href="../../../classes/Sequel.html"><code>Sequel</code></a> 6).  See the column_encryption plugin for details about how to safely handle an upgrade.</p>
+
+<p>Note that if you are using column_encryption but have not enabled searchable encrypted columns (encrypted columns are not searchable by default), then no changes are needed.</p>
+</li><li>
+<p><a href="../../../classes/Sequel.html"><code>Sequel</code></a> no longer literalizes numeric (BigDecimal) literals with too large exponents (absolute value over 1000) on databases that do not support exponent numeric literals, as doing so can result in denial of service</p>
+
+<p><a href="../../../classes/Sequel.html"><code>Sequel</code></a> now treats inputs with too large exponents as invalid when typecasting to BigDecimal. This is to avoid denial of service attacks with application code that may call to_s(“F”) or to_i (or other methods whose runtime depends on the size of the value) on the values, or pass them to other methods that call such methods.  Additionally, <a href="../../../classes/Sequel.html"><code>Sequel</code></a> treats a BigDecimal value with a too large exponent as invalid when typecasting to integer.</p>
+
+<p>These BigDecimal issues were originally fixed in <a href="../../../classes/Sequel.html"><code>Sequel</code></a> 5.111.1.</p>
+</li></ul>
+
+<h1 id="label-New+Features"><a href="#label-New+Features">New Features</a></h1>
+<ul><li>
+<p>Database#repack has been added on PostgreSQL 19+, which supports the new REPACK command for rewriting the physical table based on column or index values:</p>
+
+<pre class="ruby"><span class="ruby-constant">DB</span>.<span class="ruby-identifier">repack</span>(<span class="ruby-value">table:</span> <span class="ruby-value">:t</span>, <span class="ruby-value">columns:</span> [<span class="ruby-value">:c</span>], <span class="ruby-value">concurrently:</span> <span class="ruby-keyword">true</span>)
+</pre>
+</li></ul>
+
+<h1 id="label-Other+Improvements"><a href="#label-Other+Improvements">Other Improvements</a></h1>
+<ul><li>
+<p>The proleptic Gregorian calendar is now used in the following additional places:</p>
+<ul><li>
+<p>Typecasting to Date or DateTime</p>
+</li><li>
+<p>Converting date/timestamp values retrieved from the database in the sqlite, ado, and odbc adapters</p>
+</li><li>
+<p>In the datetime_parse_to_time and string_date_time extensions</p>
+</li><li>
+<p>The check for BC dates in the pg_extended_date_support extension</p>
+</li></ul>
+
+<p>In the eval_inspect extension, if the Date or DateTime uses the proleptic Gregorian calendar, the inspect value now includes it.</p>
+</li><li>
+<p>The xml_serializer plugin now unescapes text when deserializing values, allowing values to round trip through the plugin.</p>
+</li><li>
+<p>An additional foreign key constraint violation is now recognized on PostgreSQL 18+.</p>
+</li><li>
+<p>The order of composite primary key columns is now kept when duplicating the table when emulating alter table operations on SQLite 3.7.16+.</p>
+</li><li>
+<p>STRICT and WITHOUT ROWID are now kept when duplicating a table when emulating alter table operations on SQLite 3.37+.</p>
+</li><li>
+<p>The sql_log_normalizer extension now preserves the original encoding of the query string and handles normalizing negative numeric values.</p>
+</li><li>
+<p>Sequel.extension now calls Kernel#require instead of Kernel.require, fixing cases where the file to load is in an external gem that has not already been loaded (this was a regression introduced in <a href="../../../classes/Sequel.html"><code>Sequel</code></a> <a href="5_110_0_txt.html">5.110.0</a>).</p>
+</li><li>
+<p>The pg_hstore extension now correctly handles hstore keys and values ending in a backslash.</p>
+</li><li>
+<p>The serialization_modification_detection plugin now correctly detects in-place changes to serialized values after saving in addition to before saving.</p>
+</li><li>
+<p>Database#with_advisory_lock on PostgreSQL and MySQL now uses the :default server if a :server option is unspecified. This fixes incorrect behavior if the sharding support is used and a :read_only shard has been configured.</p>
+</li><li>
+<p>Adapter schemes containing ../ or ..\ are now rejected when requiring adapter files, preventing the ability to abuse the support to require arbitary Ruby files. This isn’t considered a security issue as user input should not be used for adapter schemes.</p>
+</li><li>
+<p><a href="../../../classes/Sequel.html"><code>Sequel</code></a> now quotes identifiers in the following cases to prevent abusing the support to inject SQL. None of these are considered security issues as they shouldn’t be called with user input:</p>
+<ul><li>
+<p>Prepared transaction IDs in the jdbc/h2 adapter</p>
+</li><li>
+<p>Stored procedure names in Database#call_sproc in the mysql and mysql2 adapters.</p>
+</li><li>
+<p>Prepared transaction names in the mysql adapter or mysql2 adapter when using mysql2 &lt; 0.4.0.</p>
+</li><li>
+<p>Table names given to Database#schema on SQLAnywhere</p>
+</li></ul>
+</li><li>
+<p>Sequel’s documentation for placeholder substitution has been updated to make it clear that you should not provide a hash of values when using ? placeholders, as a hash turns on named placeholder substitution.</p>
+</li></ul>
+
+<h1 id="label-Deprecations"><a href="#label-Deprecations">Deprecations</a></h1>
+<ul><li>
+<p>The DATETIME_YEAR_1 and TIME_YEAR_1 constants in the pg_extended_date_support extension are now deprecated.</p>
+</li></ul>
+
+<h1 id="label-Backwards+Compatibility"><a href="#label-Backwards+Compatibility">Backwards Compatibility</a></h1>
+<ul><li>
+<p>When typecasting the offset value in an array or hash to Time, <a href="../../../classes/Sequel.html"><code>Sequel</code></a> now treats string and integer values differently than it did previously. String and integer values are now passed directly to Time.new, and will be rejected if Time.new rejected them. Previously, using a string offset resulted in an incorrect offset, and using a integer offset was treated as specifying the number of days instead of the number of seconds. Note that passing the strings directly can break a previously working-by- accident case of passing “+0000” on Ruby &lt; 3.1, as Time.new on Ruby &lt; 3.1 requires colon in the offset (e.g. “+00:00”). Also note that the behavior when Sequel.datetime_class is DateTime is unchanged (that support is already deprecated).</p>
+</li><li>
+<p>The column_encryption plugin now randomizes padding. It was always intended to randomize padding, but due to an implementation bug, padding was not randomized previously. Note that this potentially increases padding, which could result in the encrypted values being larger than they were previously, by up to 8 bytes by default.</p>
+</li><li>
+<p>On PostgreSQL and Oracle, <a href="../../../classes/Sequel.html"><code>Sequel</code></a> now literalizes numeric (BigDecimal) literals using exponents. This is faster, but results in different SQL, so tests checking for specific SQL may need to be updated.</p>
+</li><li>
+<p><a href="../../../classes/Sequel.html"><code>Sequel</code></a> uses the proleptic Gregorian for the maximum date on PostgreSQL. This changes the marshalled value, which means the schema dumps using the schema_dumper extension can change even though the max date value is considered equal to the previous value.</p>
+</li></ul>
+</div>
+<div id='context'>
+</div>
+
+</div>
+</div>
+
+<div id='footer-push'></div>
+</div>
+<div id='footer'>
+<a href="https://github.com/jeremyevans/hanna"><strong>Hanna</strong> RDoc template</a>
+</div>
+</body>
+</html>

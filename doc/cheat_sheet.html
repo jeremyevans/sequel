@@ -76,7 +76,7 @@
 <h2 id="label-Using+raw+SQL"><a href="#label-Using+raw+SQL">Using raw SQL</a></h2>
 
 <pre class="ruby"><span class="ruby-constant">DB</span>.<span class="ruby-identifier">run</span> <span class="ruby-string">&quot;CREATE TABLE users (name VARCHAR(255) NOT NULL, age INT(3) NOT NULL)&quot;</span>
-<span class="ruby-identifier">dataset</span> = <span class="ruby-constant">DB</span>[<span class="ruby-string">&quot;SELECT age FROM users WHERE name = ?&quot;</span>, <span class="ruby-identifier">name</span>]
+<span class="ruby-identifier">dataset</span> = <span class="ruby-constant">DB</span>[<span class="ruby-string">&quot;SELECT age FROM users WHERE name = ?&quot;</span>, <span class="ruby-identifier">name</span>.<span class="ruby-identifier">to_s</span>]
 <span class="ruby-identifier">dataset</span>.<span class="ruby-identifier">map</span>(<span class="ruby-value">:age</span>)
 <span class="ruby-constant">DB</span>.<span class="ruby-identifier">fetch</span>(<span class="ruby-string">&quot;SELECT name FROM users&quot;</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">row</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">p</span> <span class="ruby-identifier">row</span>[<span class="ruby-value">:name</span>]

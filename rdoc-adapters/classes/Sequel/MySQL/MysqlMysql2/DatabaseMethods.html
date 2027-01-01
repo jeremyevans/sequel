@@ -81,7 +81,7 @@ Sequel::MySQL::MysqlMysql2::DatabaseMethods
 <pre id='method-i-call_sproc-source'>   <span class="ruby-comment"># File lib/sequel/adapters/utils/mysql_mysql2.rb</span>
 <span class="line-num">37</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">call_sproc</span>(<span class="ruby-identifier">name</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
 <span class="line-num">38</span>   <span class="ruby-identifier">args</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:args</span>] <span class="ruby-operator">||</span> [] 
-<span class="line-num">39</span>   <span class="ruby-identifier">execute</span>(<span class="ruby-node">&quot;CALL #{name}#{args.empty? ? &#39;()&#39; : literal(args)}&quot;</span>, <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">merge</span>(<span class="ruby-value">:sproc</span><span class="ruby-operator">=&gt;</span><span class="ruby-keyword">false</span>), <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">39</span>   <span class="ruby-identifier">execute</span>(<span class="ruby-node">&quot;CALL #{quote_identifier(name)}#{args.empty? ? &#39;()&#39; : literal(args)}&quot;</span>, <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">merge</span>(<span class="ruby-value">:sproc</span><span class="ruby-operator">=&gt;</span><span class="ruby-keyword">false</span>), <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
 <span class="line-num">40</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>

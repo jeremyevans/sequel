@@ -1,4 +1,4 @@
-Sun, 06 Dec 2026 09:43:50 -0800
+Fri, 01 Jan 2027 08:54:50 -0800
 lib/sequel/extensions/_model_constraint_validations.rb	Tue, 24 Jan 2017 12:27:29 -0800
 lib/sequel/extensions/_model_pg_row.rb	Tue, 11 Oct 2022 13:37:12 -0700
 lib/sequel/extensions/_pretty_table.rb	Mon, 10 Aug 2026 21:10:16 -0700
@@ -22,12 +22,12 @@ lib/sequel/extensions/dataset_run.rb	Tue, 03 Mar 2026 21:13:26 -0800
 lib/sequel/extensions/dataset_source_alias.rb	Thu, 11 Feb 2016 15:50:14 -0800
 lib/sequel/extensions/date_arithmetic.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/extensions/date_parse_input_handler.rb	Fri, 17 Dec 2021 16:59:47 -0800
-lib/sequel/extensions/datetime_parse_to_time.rb	Fri, 28 Aug 2026 21:20:15 -0700
+lib/sequel/extensions/datetime_parse_to_time.rb	Sun, 13 Dec 2026 14:58:01 -0800
 lib/sequel/extensions/duplicate_columns_handler.rb	Sun, 06 Sep 2026 22:33:36 -0700
 lib/sequel/extensions/empty_array_consider_nulls.rb	Sun, 23 Nov 2025 09:58:00 -0800
 lib/sequel/extensions/error_sql.rb	Thu, 12 May 2016 12:28:13 -0700
 lib/sequel/extensions/escaped_like.rb	Fri, 25 May 2018 14:49:16 -0700
-lib/sequel/extensions/eval_inspect.rb	Sun, 23 Nov 2025 09:58:00 -0800
+lib/sequel/extensions/eval_inspect.rb	Tue, 22 Dec 2026 08:45:23 -0800
 lib/sequel/extensions/exclude_or_null.rb	Fri, 06 Dec 2019 15:00:19 -0800
 lib/sequel/extensions/fiber_concurrency.rb	Fri, 17 Apr 2020 11:52:37 -0700
 lib/sequel/extensions/freeze_datasets.rb	Tue, 01 Aug 2017 08:12:00 -0700
@@ -53,9 +53,9 @@ lib/sequel/extensions/pg_auto_parameterize.rb	Tue, 17 Nov 2026 18:05:52 -0800
 lib/sequel/extensions/pg_auto_parameterize_duplicate_query_detection.rb	Mon, 20 Oct 2025 09:42:37 -0700
 lib/sequel/extensions/pg_auto_parameterize_in_array.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/extensions/pg_enum.rb	Fri, 28 Aug 2026 21:20:15 -0700
-lib/sequel/extensions/pg_extended_date_support.rb	Tue, 17 Nov 2026 18:05:52 -0800
+lib/sequel/extensions/pg_extended_date_support.rb	Tue, 22 Dec 2026 08:45:23 -0800
 lib/sequel/extensions/pg_extended_integer_support.rb	Mon, 10 Aug 2026 21:10:16 -0700
-lib/sequel/extensions/pg_hstore.rb	Fri, 28 Aug 2026 21:20:15 -0700
+lib/sequel/extensions/pg_hstore.rb	Sun, 27 Dec 2026 19:13:55 -0800
 lib/sequel/extensions/pg_hstore_ops.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/pg_inet.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/pg_inet_ops.rb	Fri, 28 Aug 2026 21:20:15 -0700
@@ -88,11 +88,11 @@ lib/sequel/extensions/set_literalizer.rb	Sun, 23 Nov 2025 09:58:00 -0800
 lib/sequel/extensions/split_array_nil.rb	Sun, 23 Nov 2025 09:58:00 -0800
 lib/sequel/extensions/sql_comments.rb	Wed, 21 Oct 2026 18:44:30 -0700
 lib/sequel/extensions/sql_expr.rb	Fri, 14 Oct 2016 13:06:50 -0700
-lib/sequel/extensions/sql_log_normalizer.rb	Sun, 06 Dec 2026 09:43:04 -0800
+lib/sequel/extensions/sql_log_normalizer.rb	Sun, 06 Dec 2026 09:44:19 -0800
 lib/sequel/extensions/sqlite_json_ops.rb	Fri, 28 Aug 2026 21:20:15 -0700
 lib/sequel/extensions/stdio_logger.rb	Mon, 01 Jul 2024 16:32:10 -0700
 lib/sequel/extensions/string_agg.rb	Mon, 10 Aug 2026 21:10:16 -0700
-lib/sequel/extensions/string_date_time.rb	Mon, 05 Oct 2026 22:58:48 -0700
+lib/sequel/extensions/string_date_time.rb	Tue, 22 Dec 2026 08:45:23 -0800
 lib/sequel/extensions/symbol_aref.rb	Sun, 06 Sep 2026 22:33:36 -0700
 lib/sequel/extensions/symbol_aref_refinement.rb	Sun, 06 Sep 2026 22:33:36 -0700
 lib/sequel/extensions/symbol_as.rb	Sun, 06 Sep 2026 22:33:36 -0700
@@ -124,7 +124,7 @@ lib/sequel/plugins/caching.rb	Sun, 06 Sep 2026 09:38:13 -0700
 lib/sequel/plugins/class_table_inheritance.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/plugins/class_table_inheritance_constraint_validations.rb	Wed, 23 Jul 2025 17:38:57 -0700
 lib/sequel/plugins/column_conflicts.rb	Tue, 01 Aug 2017 08:12:01 -0700
-lib/sequel/plugins/column_encryption.rb	Fri, 28 Aug 2026 21:20:15 -0700
+lib/sequel/plugins/column_encryption.rb	Fri, 01 Jan 2027 08:45:06 -0800
 lib/sequel/plugins/column_select.rb	Tue, 01 Aug 2017 08:12:01 -0700
 lib/sequel/plugins/columns_updated.rb	Sat, 09 May 2026 16:25:16 -0700
 lib/sequel/plugins/composition.rb	Sat, 09 May 2026 16:25:16 -0700
@@ -177,8 +177,8 @@ lib/sequel/plugins/primary_key_lookup_check_values.rb	Sun, 30 Oct 2022 19:13:54 
 lib/sequel/plugins/rcte_tree.rb	Mon, 20 Oct 2025 09:42:37 -0700
 lib/sequel/plugins/require_valid_schema.rb	Thu, 21 Jul 2022 15:46:29 -0700
 lib/sequel/plugins/select_on_skipped_update.rb	Sun, 06 Sep 2026 09:38:13 -0700
-lib/sequel/plugins/serialization.rb	Mon, 10 Aug 2026 21:10:16 -0700
-lib/sequel/plugins/serialization_modification_detection.rb	Sat, 09 May 2026 16:25:16 -0700
+lib/sequel/plugins/serialization.rb	Fri, 01 Jan 2027 08:45:06 -0800
+lib/sequel/plugins/serialization_modification_detection.rb	Sun, 27 Dec 2026 19:13:55 -0800
 lib/sequel/plugins/sharding.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/plugins/single_statement_dataset_destroy.rb	Sat, 06 Dec 2025 18:19:06 -0800
 lib/sequel/plugins/single_table_inheritance.rb	Sun, 06 Sep 2026 09:38:13 -0700
@@ -213,7 +213,7 @@ lib/sequel/plugins/validation_contexts.rb	Sun, 01 Nov 2026 13:39:16 -0800
 lib/sequel/plugins/validation_helpers.rb	Mon, 10 Aug 2026 21:10:16 -0700
 lib/sequel/plugins/validation_helpers_generic_type_messages.rb	Mon, 24 Apr 2023 13:12:45 -0700
 lib/sequel/plugins/whitelist_security.rb	Tue, 01 Aug 2017 08:12:01 -0700
-lib/sequel/plugins/xml_serializer.rb	Sat, 15 Aug 2026 16:05:21 -0700
+lib/sequel/plugins/xml_serializer.rb	Sun, 27 Dec 2026 19:13:55 -0800
 doc/advanced_associations.rdoc	Wed, 15 Apr 2026 20:16:19 -0700
 doc/association_basics.rdoc	Mon, 10 Aug 2026 21:10:16 -0700
 doc/core_extensions.rdoc	Sun, 01 Nov 2026 13:39:16 -0800
