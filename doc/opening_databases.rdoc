@@ -350,6 +350,35 @@ The following additional options are supported:
 :use_iso_date_format :: This can be set to false to not force the ISO date format.  Sequel forces
                         it by default to allow for an optimization.
 
+=== pure_tds
+
+pure_tds is a pure-Ruby Microsoft SQL Server and Azure SQL adapter implementing
+the MS-TDS 7.3, 7.4, and 8.0 wire protocol without FreeTDS or C extensions.
+
+Example connections (use the +puretds+ scheme in connection URIs because RFC 3986
+URI schemes cannot contain underscores):
+
+  Sequel.connect('puretds://user:password@host:port/database')
+  Sequel.pure_tds('database', host: 'host', port: 1433, user: 'user', password: 'password')
+
+Connection options are passed to <tt>PureTds::Client.new</tt> (with Sequel's
++:user+ option mapped to +:username+), including:
+
+:access_token :: Entra ID federated authentication access token for Azure SQL
+:azure :: Set to true when connecting to Azure SQL
+:ca_file :: Path to a CA certificate bundle PEM file for TLS verification (implies <tt>verify_certificate: true</tt>)
+:encrypt :: TLS encryption mode: +true+ (default), +false+, +:optional+, +:required+, or +:strict+
+:tds_version :: TDS protocol version: <tt>'7.4'</tt> (default), <tt>'7.3'</tt>, or <tt>'8.0'</tt>
+:verify_certificate :: Whether to verify the server TLS certificate and hostname
+
+Other Sequel specific options:
+
+:ansi :: Set to true to enable the ANSI compatibility settings when connecting
+         (ANSI_NULLS, ANSI_PADDING, ANSI_WARNINGS, ANSI_NULL_DFLT_ON, QUOTED_IDENTIFIER,
+         CONCAT_NULL_YIELDS_NULL).
+:server_version :: Override the server version to use (9000000 = SQL Server 2005).
+:textsize :: Override the default TEXTSIZE setting for this connection (specified as an integer).
+
 === sqlanywhere
 
 The sqlanywhere driver works off connection strings, so a connection string

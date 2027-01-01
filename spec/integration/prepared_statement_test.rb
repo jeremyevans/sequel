@@ -414,7 +414,7 @@ describe "Bound Argument Types" do
     @ds.filter(:d=>:$x).prepare(:first, :ps_date).call(:x=>@vs[:d])[:d].must_equal @vs[:d]
   end
 
-  cspecify "should handle datetime type", [:mysql2], [:jdbc, :sqlite], [:tinytds], [:oracle], [:trilogy] do
+  cspecify "should handle datetime type", [:mysql2], [:jdbc, :sqlite], [:tinytds], [:pure_tds], [:oracle], [:trilogy] do
     with_datetime_class_datetime do
       @ds.filter(:dt=>:$x).prepare(:first, :ps_datetime).call(:x=>@vs[:dt])[:dt].must_equal @vs[:dt]
     end
@@ -453,7 +453,7 @@ describe "Bound Argument Types" do
     @ds.get(:file).must_equal blob
   end
 
-  cspecify "should handle blob type with nil values", [:oracle], [:tinytds], [:jdbc, :mssql] do
+  cspecify "should handle blob type with nil values", [:oracle], [:tinytds], [:pure_tds], [:jdbc, :mssql] do
     @ds.delete
     @ds.prepare(:insert, :ps_blob, {:file=>:$x}).call(:x=>nil)
     @ds.get(:file).must_be_nil
